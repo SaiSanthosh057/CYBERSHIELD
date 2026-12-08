@@ -1,0 +1,639 @@
+
+{% extends "base.html" %}
+
+{% block title %}Register | CyberShield{% endblock %}
+
+{% block content %}
+
+<style>
+    /* PAGE BACKGROUND */
+    .cyber-register-page {
+        min-height: 85vh;
+        padding: 18px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background:
+            radial-gradient(ellipse at top left, rgba(8, 145, 178, 0.13), transparent 45%),
+            linear-gradient(135deg, #07111f, #0c1929, #102337);
+    }
+
+    /* MAIN CARD — SMALLER WIDTH */
+    .cyber-register {
+        width: 100%;
+        max-width: 1080px;
+        min-height: auto;
+        display: flex;
+        overflow: hidden;
+        border: 2px solid #e2e8f0;
+        border-radius: 20px;
+        background: #080e21;
+        box-shadow: 0 20px 55px rgba(0, 0, 0, 0.28);
+        color: #ffffff;
+    }
+
+    /* LEFT FORM PANEL */
+    .cyber-register-form {
+        flex: 0 0 52%;
+        min-width: 0;
+        padding: clamp(22px, 2.5vw, 34px);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        background:
+            radial-gradient(ellipse at 30% 15%, rgba(0, 220, 220, 0.24), transparent 45%),
+            radial-gradient(ellipse at 90% 100%, rgba(0, 75, 255, 0.25), transparent 42%),
+            #080e21;
+    }
+
+    .cyber-register-form h1 {
+        color: #ffffff;
+        font-size: clamp(26px, 2.5vw, 34px);
+        font-weight: 750;
+        margin-bottom: 7px;
+    }
+
+    .cyber-register-intro {
+        color: #cbd5e1;
+        font-size: 12px;
+        margin-bottom: 18px;
+    }
+
+    .cyber-register-intro a {
+        color: #67f5f0;
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+
+    .cyber-register-intro a:hover {
+        color: #a5f3fc;
+    }
+
+    .cyber-register-section {
+        color: #ffffff;
+        font-size: 15px;
+        font-weight: 700;
+        margin-bottom: 4px;
+    }
+
+    .cyber-register-description {
+        color: #9fb3c8;
+        font-size: 11px;
+        margin-bottom: 15px;
+    }
+
+    /* LABELS */
+    .cyber-register-form .form-label {
+        display: block;
+        color: #e2e8f0;
+        font-size: 11px;
+        font-weight: 600;
+        margin-bottom: 4px;
+    }
+
+    /* COMPACT INPUT FIELDS */
+    .cyber-register-form input:not([type="radio"]):not([type="checkbox"]),
+    .cyber-register-form select,
+    .cyber-register-form textarea {
+        display: block;
+        width: 100%;
+        min-height: 36px;
+        padding: 7px 10px;
+        box-sizing: border-box;
+        border: 1px solid #d8e2ef;
+        border-radius: 7px;
+        background: #f8fafc;
+        color: #111827;
+        font-size: 12px;
+        outline-offset: 3px;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .cyber-register-form input:focus,
+    .cyber-register-form select:focus,
+    .cyber-register-form textarea:focus {
+        background: #ffffff;
+        color: #111827;
+        border-color: #00d8e8;
+        box-shadow: 0 0 0 3px rgba(0, 216, 232, 0.17);
+        outline: none;
+    }
+
+    .cyber-register-form input::placeholder {
+        color: #64748b;
+    }
+
+    /* PASSWORD AUTOFILL */
+    .cyber-register-form input:-webkit-autofill,
+    .cyber-register-form input:-webkit-autofill:hover,
+    .cyber-register-form input:-webkit-autofill:focus {
+        -webkit-text-fill-color: #111827;
+        -webkit-box-shadow: 0 0 0 1000px #f8fafc inset;
+    }
+
+    /* VALIDATION ERRORS */
+    .cyber-register-error {
+        color: #fca5a5;
+        font-size: 10px;
+        line-height: 1.4;
+        margin-top: 4px;
+    }
+
+    .cyber-register-error ul {
+        margin-bottom: 0;
+        padding-left: 17px;
+    }
+
+    .cyber-register-alert {
+        padding: 9px 11px;
+        margin-bottom: 12px;
+        color: #fecaca;
+        background: rgba(127, 29, 29, 0.25);
+        border: 1px solid #7f333b;
+        border-radius: 7px;
+        font-size: 11px;
+    }
+
+    .cyber-register-alert ul {
+        margin-top: 5px;
+        margin-bottom: 0;
+        padding-left: 18px;
+    }
+
+    /* COMPACT ROLE CHOICES */
+    .cyber-register-role-title {
+        display: block;
+        color: #e2e8f0;
+        font-size: 11px;
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+
+    .cyber-register-form .role-option {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px;
+        margin-bottom: 6px;
+        border: 1px solid #34465e;
+        border-radius: 7px;
+        cursor: pointer;
+        line-height: 1.3;
+        transition: border-color 0.2s, background 0.2s;
+    }
+
+    .cyber-register-form .role-option:hover {
+        border-color: #00A8FF;
+        background: rgba(0, 168, 255, 0.06);
+    }
+
+    .cyber-register-form .role-option input[type="radio"] {
+        width: 14px;
+        height: 14px;
+        min-height: 14px;
+        padding: 0;
+        margin: 0;
+        flex-shrink: 0;
+        accent-color: #00d8e8;
+    }
+
+    .cyber-register-form .role-option strong {
+        display: block;
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 650;
+    }
+
+    .cyber-register-form .role-option small {
+        display: block;
+        color: #9fb3c8;
+        font-size: 10px;
+        line-height: 1.4;
+        margin-top: 2px;
+    }
+
+    /* CREATE ACCOUNT BUTTON */
+    .cyber-register-button {
+        display: block;
+        width: 100%;
+        padding: 10px;
+        margin-top: 3px;
+        border: none;
+        border-radius: 8px;
+        background: #123cff;
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
+    }
+
+    .cyber-register-button:hover {
+        background: #2458ff;
+        color: #ffffff;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 18px rgba(18, 60, 255, 0.28);
+    }
+
+    .cyber-register-button:focus-visible,
+    .cyber-register-intro a:focus-visible {
+        outline: 2px solid #67f5f0;
+        outline-offset: 3px;
+    }
+
+    /* SECURITY MESSAGE */
+    .cyber-register-security {
+        margin-top: 13px;
+        padding: 9px 10px;
+        background: rgba(34, 211, 238, 0.05);
+        border: 1px solid rgba(34, 211, 238, 0.17);
+        border-radius: 7px;
+        color: #a9dce8;
+        font-size: 10px;
+        line-height: 1.6;
+        text-align: center;
+    }
+
+    .cyber-register-footer {
+        margin-top: 10px;
+        color: #8ca3ba;
+        font-size: 10px;
+        text-align: center;
+    }
+
+    /* RIGHT ILLUSTRATION PANEL */
+    .cyber-register-art {
+        flex: 1;
+        min-width: 0;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 25px;
+        border-left: 1px solid rgba(148, 163, 184, 0.25);
+        background:
+            radial-gradient(ellipse at 50% 40%, rgba(0, 130, 255, 0.35), transparent 42%),
+            radial-gradient(ellipse at 70% 85%, rgba(0, 225, 210, 0.17), transparent 35%),
+            #07172c;
+    }
+
+    /* GLOWING DOT PATTERN */
+    .cyber-register-art::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        opacity: 0.45;
+        background-image: radial-gradient(rgba(30, 144, 255, 0.8) 1px, transparent 1.5px);
+        background-size: 17px 17px;
+        mask-image: radial-gradient(ellipse, black, transparent 75%);
+        pointer-events: none;
+    }
+
+    /* SHIELD */
+    .cyber-register-shield {
+        position: relative;
+        z-index: 1;
+        width: min(220px, 70%);
+        aspect-ratio: 1 / 1.12;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        clip-path: polygon(
+            50% 0, 91% 15%, 88% 57%, 74% 81%,
+            50% 100%, 26% 81%, 12% 57%, 9% 15%
+        );
+        background: linear-gradient(145deg, #00f5ff, #1264ff 48%, #082b72);
+        filter: drop-shadow(0 0 30px #00aaff);
+    }
+
+    .cyber-register-shield-inner {
+        width: 85%;
+        height: 87%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        clip-path: polygon(
+            50% 0, 91% 15%, 88% 57%, 74% 81%,
+            50% 100%, 26% 81%, 12% 57%, 9% 15%
+        );
+        background: linear-gradient(150deg, #063c89, #07142c);
+    }
+
+    .cyber-register-shield-inner svg {
+        width: 42%;
+        height: auto;
+        filter: drop-shadow(0 0 12px #00eaff);
+    }
+
+    .cyber-register-art-title {
+        position: relative;
+        z-index: 1;
+        margin-top: 25px;
+        color: #ffffff;
+        font-size: clamp(17px, 1.8vw, 23px);
+        font-weight: 750;
+        text-align: center;
+    }
+
+    .cyber-register-art-text {
+        position: relative;
+        z-index: 1;
+        max-width: 300px;
+        margin-top: 8px;
+        color: #b8d8ff;
+        font-size: 12px;
+        line-height: 1.7;
+        text-align: center;
+    }
+
+    .cyber-register-art-label {
+        position: absolute;
+        bottom: 18px;
+        z-index: 1;
+        color: #93c5fd;
+        font-size: 9px;
+        letter-spacing: 1.5px;
+        text-align: center;
+    }
+
+    /* TABLET */
+    @media (max-width: 900px) {
+        .cyber-register {
+            max-width: 720px;
+        }
+
+        .cyber-register-form {
+            flex-basis: 58%;
+            padding: 22px;
+        }
+
+        .cyber-register-art {
+            padding: 18px;
+        }
+
+        .cyber-register-shield {
+            width: min(170px, 85%);
+        }
+    }
+
+    /* MOBILE */
+    @media (max-width: 650px) {
+        .cyber-register-page {
+            min-height: auto;
+            padding: 10px 5px;
+        }
+
+        .cyber-register {
+            flex-direction: column;
+            min-height: auto;
+            border-radius: 15px;
+        }
+
+        .cyber-register-form {
+            flex: auto;
+            padding: 22px 18px;
+        }
+
+        .cyber-register-art {
+            min-height: 280px;
+            border-left: none;
+            border-top: 1px solid rgba(148, 163, 184, 0.25);
+            padding: 24px 18px 40px;
+        }
+
+        .cyber-register-shield {
+            width: 130px;
+        }
+
+        .cyber-register-art-title {
+            margin-top: 17px;
+            font-size: 18px;
+        }
+
+        .cyber-register-art-label {
+            bottom: 12px;
+        }
+    }
+</style>
+
+<div class="cyber-register-page">
+    <div class="cyber-register">
+
+        <!-- LEFT SIDE: REGISTRATION FORM -->
+        <section class="cyber-register-form">
+
+            <h1>Create account</h1>
+
+            <p class="cyber-register-intro">
+                Already have an account?
+                <a href="{% url 'login' %}">Sign in</a>
+            </p>
+
+            <h5 class="cyber-register-section">Join CyberShield</h5>
+
+            <p class="cyber-register-description">
+                Enter your details below to create your account.
+            </p>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <!-- GENERAL ERRORS -->
+                {% if form.non_field_errors %}
+                    <div class="cyber-register-alert" role="alert">
+                        <strong>Registration failed</strong>
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <!-- FIRST NAME AND LAST NAME -->
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <label class="form-label" for="{{ form.first_name.id_for_label }}">
+                            First Name
+                        </label>
+
+                        {{ form.first_name }}
+
+                        {% for error in form.first_name.errors %}
+                            <div class="cyber-register-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label" for="{{ form.last_name.id_for_label }}">
+                            Last Name
+                        </label>
+
+                        {{ form.last_name }}
+
+                        {% for error in form.last_name.errors %}
+                            <div class="cyber-register-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- USERNAME -->
+                <div class="mt-2">
+                    <label class="form-label" for="{{ form.username.id_for_label }}">
+                        Username
+                    </label>
+
+                    {{ form.username }}
+
+                    {% for error in form.username.errors %}
+                        <div class="cyber-register-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <!-- EMAIL -->
+                <div class="mt-2">
+                    <label class="form-label" for="{{ form.email.id_for_label }}">
+                        Email Address
+                    </label>
+
+                    {{ form.email }}
+
+                    {% for error in form.email.errors %}
+                        <div class="cyber-register-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <!-- ROLE CHOICES -->
+                <div class="mt-3 mb-2">
+                    <span class="cyber-register-role-title">
+                        How do you want to use CyberShield?
+                    </span>
+
+                    {% for radio in form.requested_role %}
+                        <label class="role-option">
+                            {{ radio.tag }}
+
+                            <span>
+                                <strong>{{ radio.choice_label }}</strong>
+
+                                {% if radio.data.value == "USER" %}
+                                    <small>
+                                        Submit threat reports and track their progress.
+                                    </small>
+                                {% else %}
+                                    <small>
+                                        Request security team access. Administrator approval is required.
+                                    </small>
+                                {% endif %}
+                            </span>
+                        </label>
+                    {% endfor %}
+
+                    {% for error in form.requested_role.errors %}
+                        <div class="cyber-register-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <!-- PASSWORD -->
+                <div class="mt-2">
+                    <label class="form-label" for="{{ form.password1.id_for_label }}">
+                        Password
+                    </label>
+
+                    {{ form.password1 }}
+
+                    {% for error in form.password1.errors %}
+                        <div class="cyber-register-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <!-- CONFIRM PASSWORD -->
+                <div class="mt-2 mb-3">
+                    <label class="form-label" for="{{ form.password2.id_for_label }}">
+                        Confirm Password
+                    </label>
+
+                    {{ form.password2 }}
+
+                    {% for error in form.password2.errors %}
+                        <div class="cyber-register-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <!-- SUBMIT -->
+                <button type="submit" class="cyber-register-button">
+                    Create Account
+                </button>
+            </form>
+
+            <!-- SECURITY MESSAGE -->
+            <div class="cyber-register-security">
+                Your account helps you report and track cybersecurity threats.
+            </div>
+
+            <div class="cyber-register-footer">
+                CyberShield · Cyber Threat Reporting System
+            </div>
+        </section>
+
+        <!-- RIGHT SIDE: CYBERSECURITY SHIELD -->
+        <section class="cyber-register-art"
+                 aria-label="CyberShield security illustration">
+
+            <div class="cyber-register-shield">
+                <div class="cyber-register-shield-inner">
+                    <svg viewBox="0 0 100 120"
+                         fill="none"
+                         aria-hidden="true">
+
+                        <path
+                            d="M20 49V35a30 30 0 0 1 60 0v14"
+                            stroke="#00F5FF"
+                            stroke-width="9"
+                            stroke-linecap="round"
+                        />
+
+                        <rect
+                            x="12"
+                            y="43"
+                            width="76"
+                            height="62"
+                            rx="10"
+                            fill="#00EAF5"
+                        />
+
+                        <circle
+                            cx="50"
+                            cy="67"
+                            r="9"
+                            fill="#07172C"
+                        />
+
+                        <path
+                            d="M50 73v15"
+                            stroke="#07172C"
+                            stroke-width="8"
+                            stroke-linecap="round"
+                        />
+                    </svg>
+                </div>
+            </div>
+
+            <div class="cyber-register-art-title">
+                Your Security Starts Here
+            </div>
+
+            <p class="cyber-register-art-text">
+                Create your account to report cyber threats,
+                track investigations, and support a safer
+                digital environment.
+            </p>
+
+            <div class="cyber-register-art-label">
+                CYBERSHIELD · SECURE ACCESS
+            </div>
+        </section>
+
+    </div>
+</div>
+
+{% endblock %}

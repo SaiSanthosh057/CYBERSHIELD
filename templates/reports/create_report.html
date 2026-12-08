@@ -1,0 +1,531 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Report a Threat | CyberShield
+{% endblock %}
+
+{% block content %}
+
+<style>
+    .threat-page {
+        padding: 40px 15px 50px;
+        color: #e5edf7;
+    }
+
+    .threat-heading {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .threat-heading .heading-icon {
+        width: 64px;
+        height: 64px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 14px;
+        font-size: 30px;
+        background: rgba(34, 211, 238, 0.09);
+        border: 1px solid #24566a;
+        border-radius: 16px;
+    }
+
+    .threat-heading h2 {
+        color: #f1f7ff;
+        font-size: 27px;
+        font-weight: 800;
+        margin-bottom: 9px;
+    }
+
+    .threat-heading p {
+        color: #9aadc3;
+        font-size: 13px;
+        max-width: 550px;
+        margin: auto;
+    }
+
+    .threat-card {
+        background: #111e30;
+        border: 1px solid #263d56;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.22);
+    }
+
+    .threat-card-header {
+        padding: 20px 25px;
+        background: linear-gradient(110deg, #102b45, #12364d);
+        border-bottom: 1px solid #28506a;
+        display: flex;
+        align-items: center;
+        gap: 13px;
+    }
+
+    .threat-card-header .header-icon {
+        width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(34, 211, 238, 0.1);
+        border: 1px solid rgba(34, 211, 238, 0.3);
+        border-radius: 10px;
+        font-size: 20px;
+    }
+
+    .threat-card-header h5 {
+        color: #ffffff;
+        font-size: 16px;
+        font-weight: 750;
+        margin: 0 0 4px;
+    }
+
+    .threat-card-header p {
+        color: #a9c5d9;
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .threat-card-body {
+        padding: 30px;
+    }
+
+    .threat-info {
+        padding: 14px 16px;
+        color: #f9df9a;
+        background: rgba(146, 99, 18, 0.13);
+        border: 1px solid rgba(234, 179, 8, 0.3);
+        border-radius: 9px;
+        font-size: 12px;
+        line-height: 1.7;
+        margin-bottom: 28px;
+    }
+
+    .threat-info strong {
+        color: #fcd34d;
+    }
+
+    .threat-section {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        color: #67e8f9;
+        font-size: 14px;
+        font-weight: 750;
+        margin: 27px 0 20px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #2b4056;
+    }
+
+    .threat-section:first-of-type {
+        margin-top: 0;
+    }
+
+    .section-number {
+        width: 27px;
+        height: 27px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border-radius: 8px;
+        color: #67e8f9;
+        background: rgba(34, 211, 238, 0.1);
+        border: 1px solid rgba(34, 211, 238, 0.2);
+        font-size: 12px;
+    }
+
+    .threat-page .form-label {
+        color: #dce8f5;
+        font-size: 13px;
+        font-weight: 650;
+        margin-bottom: 8px;
+    }
+
+    .threat-page .form-control,
+    .threat-page .form-select {
+        width: 100%;
+        color: #e5edf7;
+        background: #0a1728;
+        border: 1px solid #354b63;
+        border-radius: 8px;
+        padding: 11px 13px;
+        font-size: 13px;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .threat-page textarea.form-control {
+        min-height: 125px;
+        resize: vertical;
+    }
+
+    .threat-page input[type="file"].form-control {
+        padding: 9px;
+    }
+
+    .threat-page input[type="file"]::file-selector-button {
+        color: #dffaff;
+        background: #17344b;
+        border: 1px solid #35566e;
+        border-radius: 5px;
+        padding: 6px 10px;
+        margin-right: 12px;
+        cursor: pointer;
+    }
+
+    .threat-page input[type="file"]::file-selector-button:hover {
+        background: #20506a;
+    }
+
+    .threat-page .form-control:focus,
+    .threat-page .form-select:focus {
+        color: #ffffff;
+        background: #0a1728;
+        border-color: #22d3ee;
+        box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.12);
+        outline: none;
+    }
+
+    .threat-page .form-control::placeholder {
+        color: #71869d;
+    }
+
+    .threat-help {
+        color: #8fa6bd;
+        font-size: 11px;
+        line-height: 1.6;
+        margin-top: 7px;
+    }
+
+    .threat-error {
+        color: #fda4af;
+        font-size: 12px;
+        margin-top: 6px;
+    }
+
+    .threat-general-error {
+        padding: 13px 15px;
+        color: #fecdd3;
+        background: rgba(127, 29, 47, 0.2);
+        border: 1px solid #783849;
+        border-radius: 9px;
+        margin-bottom: 22px;
+        font-size: 13px;
+    }
+
+    .threat-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 30px;
+        padding-top: 22px;
+        border-top: 1px solid #2b4056;
+    }
+
+    .threat-actions .btn {
+        padding: 10px 17px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .threat-submit {
+        color: #06202c !important;
+        background: linear-gradient(135deg, #22d3ee, #38bdf8);
+        border: 1px solid #22d3ee;
+    }
+
+    .threat-submit:hover {
+        color: #041923 !important;
+        background: #67e8f9;
+        border-color: #67e8f9;
+    }
+
+    .threat-cancel {
+        color: #cbd8e8;
+        background: transparent;
+        border: 1px solid #455b72;
+    }
+
+    .threat-cancel:hover {
+        color: #ffffff;
+        background: #1a2b40;
+        border-color: #71869d;
+    }
+
+    .threat-security-note {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        text-align: center;
+        color: #9aadc3;
+        font-size: 12px;
+        margin-top: 20px;
+    }
+
+    @media (max-width: 576px) {
+        .threat-page {
+            padding: 28px 10px 35px;
+        }
+
+        .threat-heading h2 {
+            font-size: 23px;
+        }
+
+        .threat-card-body {
+            padding: 20px 16px;
+        }
+
+        .threat-card-header {
+            padding: 17px;
+        }
+
+        .threat-actions {
+            align-items: stretch;
+        }
+
+        .threat-actions .btn {
+            flex: 1;
+            padding: 10px 8px;
+            font-size: 12px;
+        }
+    }
+</style>
+
+<div class="container threat-page">
+
+    <!-- Page Heading -->
+    <div class="threat-heading">
+        <div class="heading-icon">🛡️</div>
+
+        <h2>Report a Cyber Threat</h2>
+
+        <p>
+            Help protect the CyberShield community by reporting
+            suspicious or harmful activity.
+        </p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-9 col-xl-8">
+
+            <div class="threat-card">
+
+                <!-- Card Header -->
+                <div class="threat-card-header">
+                    <div class="header-icon">🚨</div>
+
+                    <div>
+                        <h5>Threat Report Details</h5>
+                        <p>Provide the available information about the incident.</p>
+                    </div>
+                </div>
+
+                <div class="threat-card-body">
+
+                    <!-- Important Notice -->
+                    <div class="threat-info">
+                        <strong>⚠ Important:</strong>
+                        Please provide accurate information about the suspected
+                        threat. This helps the security team investigate the
+                        report effectively.
+                    </div>
+
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <!-- General Form Errors -->
+                        {% if form.non_field_errors %}
+                            <div class="threat-general-error">
+                                <strong>Unable to submit report</strong>
+                                <div class="mt-2">
+                                    {{ form.non_field_errors }}
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <!-- Section 1: Threat Information -->
+                        <div class="threat-section">
+                            <span class="section-number">01</span>
+                            Threat Information
+                        </div>
+
+                        <!-- Title -->
+                        <div class="mb-4">
+                            <label
+                                class="form-label"
+                                for="{{ form.title.id_for_label }}">
+                                Threat Title
+                            </label>
+
+                            {{ form.title }}
+
+                            {% for error in form.title.errors %}
+                                <div class="threat-error">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-4">
+                            <label
+                                class="form-label"
+                                for="{{ form.description.id_for_label }}">
+                                Description
+                            </label>
+
+                            {{ form.description }}
+
+                            <div class="threat-help">
+                                Explain what happened, where you noticed it,
+                                and why you believe it may be a cyber threat.
+                            </div>
+
+                            {% for error in form.description.errors %}
+                                <div class="threat-error">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Category and Severity -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label
+                                    class="form-label"
+                                    for="{{ form.category.id_for_label }}">
+                                    Threat Category
+                                </label>
+
+                                {{ form.category }}
+
+                                {% for error in form.category.errors %}
+                                    <div class="threat-error">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label
+                                    class="form-label"
+                                    for="{{ form.severity.id_for_label }}">
+                                    Severity
+                                </label>
+
+                                {{ form.severity }}
+
+                                <div class="threat-help">
+                                    Choose the severity based on the possible
+                                    impact of the threat.
+                                </div>
+
+                                {% for error in form.severity.errors %}
+                                    <div class="threat-error">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Section 2: Technical Information -->
+                        <div class="threat-section">
+                            <span class="section-number">02</span>
+                            Technical Information
+                        </div>
+
+                        <!-- Affected URL -->
+                        <div class="mb-4">
+                            <label
+                                class="form-label"
+                                for="{{ form.affected_url.id_for_label }}">
+                                Affected URL
+                                <span class="text-secondary">(Optional)</span>
+                            </label>
+
+                            {{ form.affected_url }}
+
+                            <div class="threat-help">
+                                Enter the website address involved in the
+                                suspected threat, if applicable.
+                            </div>
+
+                            {% for error in form.affected_url.errors %}
+                                <div class="threat-error">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Affected IP -->
+                        <div class="mb-4">
+                            <label
+                                class="form-label"
+                                for="{{ form.affected_ip.id_for_label }}">
+                                Affected IP Address
+                                <span class="text-secondary">(Optional)</span>
+                            </label>
+
+                            {{ form.affected_ip }}
+
+                            <div class="threat-help">
+                                Provide the IP address if it is known.
+                            </div>
+
+                            {% for error in form.affected_ip.errors %}
+                                <div class="threat-error">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Section 3: Evidence -->
+                        <div class="threat-section">
+                            <span class="section-number">03</span>
+                            Evidence and Attachments
+                        </div>
+
+                        <div class="mb-2">
+                            <label
+                                class="form-label"
+                                for="{{ form.evidence.id_for_label }}">
+                                Evidence / Screenshot
+                            </label>
+
+                            {{ form.evidence }}
+
+                            <div class="threat-help">
+                                Upload a supporting screenshot or evidence file.
+                                Maximum file size: 5 MB, subject to server-side
+                                validation.
+                            </div>
+
+                            {% for error in form.evidence.errors %}
+                                <div class="threat-error">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="threat-actions">
+
+                            <a href="{% url 'dashboard' %}"
+                               class="btn threat-cancel">
+                                ← Cancel
+                            </a>
+
+                            <button type="submit"
+                                    class="btn threat-submit">
+                                🛡️ Submit Threat Report
+                            </button>
+
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+            <!-- Security Notice -->
+            <div class="threat-security-note">
+                <span>🔒</span>
+                <span>
+                    Your report will be reviewed by the CyberShield security team.
+                </span>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

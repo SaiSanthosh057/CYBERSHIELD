@@ -1,0 +1,396 @@
+
+{% extends "base.html" %}
+
+{% block title %}Security Audit Logs | CyberShield{% endblock %}
+
+{% block content %}
+
+<style>
+    .audit-page {
+        background: #0b1220;
+        color: #edf5ff;
+        padding: 28px;
+        border-radius: 14px;
+        margin: 24px 0;
+        --audit-panel: #111c2e;
+        --audit-border: #26364d;
+        --audit-muted: #9aacc3;
+        --audit-cyan: #39e4e8;
+        --audit-blue: #32b9ff;
+    }
+
+    .audit-page .audit-panel {
+        background: var(--audit-panel);
+        border: 1px solid var(--audit-border);
+        border-radius: 11px;
+        color: #edf5ff;
+    }
+
+    .audit-page .audit-muted {
+        color: var(--audit-muted);
+    }
+
+    .audit-page .audit-heading {
+        font-size: 25px;
+        font-weight: 750;
+    }
+
+    .audit-page .audit-label {
+        color: var(--audit-muted);
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .audit-page .form-control,
+    .audit-page .form-select {
+        background-color: #0b1627;
+        color: #edf5ff;
+        border: 1px solid #34465e;
+        border-radius: 8px;
+    }
+
+    .audit-page .form-control::placeholder {
+        color: #8195ad;
+    }
+
+    .audit-page .form-control:focus,
+    .audit-page .form-select:focus {
+        background-color: #0b1627;
+        color: white;
+        border-color: var(--audit-cyan);
+        box-shadow: 0 0 0 .2rem rgba(57, 228, 232, .12);
+    }
+
+    .audit-page .form-select option {
+        background: #111c2e;
+        color: white;
+    }
+
+    .audit-page .btn-primary {
+        background: var(--audit-blue);
+        color: #061422;
+        border-color: var(--audit-blue);
+        font-weight: 700;
+    }
+
+    .audit-page .btn-primary:hover {
+        background: #79d1ff;
+        border-color: #79d1ff;
+    }
+
+    .audit-page .audit-table {
+        width: 100%;
+        margin: 0;
+        border-collapse: collapse;
+        color: #dceaff;
+        font-size: 12px;
+    }
+
+    .audit-page .audit-table thead th {
+        background: #0b1627;
+        color: #9aacc3;
+        border-bottom: 1px solid var(--audit-border);
+        padding: 14px 12px;
+        white-space: nowrap;
+        font-size: 10px;
+        letter-spacing: .5px;
+        text-transform: uppercase;
+    }
+
+    .audit-page .audit-table tbody td {
+        background: var(--audit-panel);
+        color: #dceaff;
+        border-bottom: 1px solid var(--audit-border);
+        padding: 14px 12px;
+        vertical-align: middle;
+    }
+
+    .audit-page .audit-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .audit-page .audit-table tbody tr:hover td {
+        background: #17273c;
+    }
+
+    .audit-page .audit-back {
+        color: var(--audit-cyan);
+        text-decoration: none;
+        font-size: 12px;
+    }
+
+    .audit-page .audit-back:hover {
+        text-decoration: underline;
+    }
+
+    .audit-page .audit-stat {
+        background: #0d1727;
+        border: 1px solid var(--audit-border);
+        border-radius: 9px;
+        padding: 15px;
+    }
+
+    .audit-page .audit-stat-title {
+        font-size: 11px;
+        color: var(--audit-muted);
+    }
+
+    .audit-page .audit-stat-value {
+        font-size: 20px;
+        font-weight: 700;
+        margin-top: 5px;
+    }
+
+    @media (max-width: 576px) {
+        .audit-page {
+            padding: 15px;
+        }
+
+        .audit-page .audit-heading {
+            font-size: 21px;
+        }
+    }
+</style>
+
+<div class="container-fluid px-lg-4">
+    <div class="audit-page">
+
+        <!-- PAGE HEADER -->
+        <div class="d-flex flex-wrap justify-content-between
+                    align-items-center gap-3 mb-4">
+
+            <div>
+                <a href="{% url 'dashboard' %}" class="audit-back">
+                    &larr; Back to Dashboard
+                </a>
+
+                <h1 class="audit-heading mt-3 mb-2">
+                    Security Audit Logs
+                </h1>
+
+                <p class="audit-muted mb-0">
+                    Review important actions performed in CyberShield.
+                </p>
+            </div>
+
+            <span class="badge rounded-pill text-bg-info p-2">
+                Security Monitoring
+            </span>
+        </div>
+
+        <!-- SEARCH AND FILTERS -->
+        <div class="audit-panel p-4 mb-4">
+            <h2 class="h6 fw-bold mb-3">
+                Search and Filter Events
+            </h2>
+
+            <form method="get" class="row g-3">
+
+                <div class="col-md-7">
+                    <label for="search" class="form-label audit-label">
+                        Search Logs
+                    </label>
+
+                    <input
+                        type="text"
+                        id="search"
+                        name="search"
+                        class="form-control"
+                        placeholder="Username, report, or action..."
+                        value="{{ search }}"
+                    >
+                </div>
+
+                <div class="col-md-3">
+                    <label for="action" class="form-label audit-label">
+                        Action Type
+                    </label>
+
+                    <select name="action" id="action"
+                            class="form-select">
+
+                        <option value=""
+                            {% if not selected_action %}selected{% endif %}>
+                            All Actions
+                        </option>
+
+                        <option value="STATUS_CHANGED"
+                            {% if selected_action == "STATUS_CHANGED" %}
+                                selected
+                            {% endif %}>
+                            Status Changed
+                        </option>
+
+                        <option value="NOTES_UPDATED"
+                            {% if selected_action == "NOTES_UPDATED" %}
+                                selected
+                            {% endif %}>
+                            Notes Updated
+                        </option>
+
+                        <option value="REPORT_ASSIGNED"
+                            {% if selected_action == "REPORT_ASSIGNED" %}
+                                selected
+                            {% endif %}>
+                            Report Assigned
+                        </option>
+
+                    </select>
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit"
+                            class="btn btn-primary w-100">
+                        Search
+                    </button>
+                </div>
+
+            </form>
+        </div>
+
+        <!-- AUDIT LOG TABLE -->
+        <div class="audit-panel p-3 p-md-4">
+
+            <div class="d-flex flex-wrap justify-content-between
+                        align-items-center gap-2 mb-3">
+                <h2 class="h6 fw-bold mb-0">
+                    Recorded Security Events
+                </h2>
+
+                <span class="audit-muted small">
+                    Latest matching events
+                </span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="audit-table">
+
+                    <thead>
+                        <tr>
+                            <th>Date &amp; Time</th>
+                            <th>User</th>
+                            <th>Action</th>
+                            <th>Report</th>
+                            <th>Details</th>
+                            <th>Change</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for log in logs %}
+                            <tr>
+
+                                <td class="text-nowrap">
+                                    {{ log.created_at|date:"d M Y" }}
+                                    <br>
+                                    <small class="audit-muted">
+                                        {{ log.created_at|date:"h:i A" }}
+                                    </small>
+                                </td>
+
+                                <td>
+                                    {% if log.actor %}
+                                        {{ log.actor.username }}
+                                    {% else %}
+                                        Deleted user
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if log.action == "STATUS_CHANGED" %}
+                                        <span class="badge text-bg-warning">
+                                            {{ log.action }}
+                                        </span>
+                                    {% elif log.action == "REPORT_ASSIGNED" %}
+                                        <span class="badge text-bg-info">
+                                            {{ log.action }}
+                                        </span>
+                                    {% else %}
+                                        <span class="badge text-bg-primary">
+                                            {{ log.action }}
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if log.report %}
+                                        {{ log.report.title }}
+                                    {% else %}
+                                        <span class="audit-muted">
+                                            Report unavailable
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {{ log.description|default:"—" }}
+                                </td>
+
+                                <td>
+                                    {% if log.action == "STATUS_CHANGED" %}
+                                        <span class="audit-muted">
+                                            {{ log.old_value|default:"—" }}
+                                        </span>
+
+                                        &rarr;
+
+                                        <strong>
+                                            {{ log.new_value|default:"—" }}
+                                        </strong>
+
+                                    {% elif log.action == "REPORT_ASSIGNED" %}
+                                        {{ log.old_value|default:"—" }}
+                                        &rarr;
+                                        {{ log.new_value|default:"—" }}
+
+                                    {% else %}
+                                        <span class="audit-muted">—</span>
+                                    {% endif %}
+                                </td>
+
+                            </tr>
+
+                        {% empty %}
+                            <tr>
+                                <td colspan="6"
+                                    class="text-center py-5">
+                                    <div style="font-size:30px;">
+                                        ◷
+                                    </div>
+
+                                    <h3 class="h6 fw-bold mt-3">
+                                        No Audit Logs Found
+                                    </h3>
+
+                                    <p class="audit-muted mb-0">
+                                        Try another search or action filter.
+                                    </p>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+            <div class="audit-muted small mt-3">
+                Showing up to 200 matching events.
+            </div>
+
+        </div>
+
+        <!-- SECURITY NOTICE -->
+        <div class="mt-4 p-3 rounded-3"
+             style="background:#102638; border:1px solid #23455b;">
+            <strong>🔐 Audit Integrity</strong>
+
+            <p class="audit-muted small mt-1 mb-0">
+                Audit logs help authorized staff review recorded activity.
+                Keep access restricted to authorized security personnel.
+            </p>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

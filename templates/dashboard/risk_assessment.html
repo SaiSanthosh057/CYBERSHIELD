@@ -1,0 +1,429 @@
+
+{% extends "base.html" %}
+
+{% block title %}Risk Assessment | CyberShield{% endblock %}
+
+{% block content %}
+
+<style>
+    .risk-page {
+        --risk-bg: #0b1220;
+        --risk-panel: #111c2e;
+        --risk-border: #26364d;
+        --risk-muted: #9aacc3;
+        --risk-cyan: #39e4e8;
+        --risk-blue: #32b9ff;
+
+        background: var(--risk-bg);
+        color: #edf5ff;
+        padding: 28px;
+        border-radius: 14px;
+        margin-top: 24px;
+        margin-bottom: 24px;
+    }
+
+    .risk-page .risk-panel {
+        background: var(--risk-panel);
+        border: 1px solid var(--risk-border);
+        border-radius: 12px;
+        color: #edf5ff;
+    }
+
+    .risk-page .risk-muted {
+        color: var(--risk-muted);
+    }
+
+    .risk-page .risk-heading {
+        font-size: 25px;
+        font-weight: 750;
+    }
+
+    .risk-page .risk-section-title {
+        font-size: 15px;
+        font-weight: 700;
+    }
+
+    .risk-page .risk-stat {
+        background: #0d1727;
+        border: 1px solid var(--risk-border);
+        border-radius: 10px;
+        padding: 18px;
+        height: 100%;
+    }
+
+    .risk-page .risk-stat-label {
+        font-size: 11px;
+        color: var(--risk-muted);
+        text-transform: uppercase;
+        letter-spacing: .5px;
+    }
+
+    .risk-page .risk-stat-value {
+        font-size: 27px;
+        font-weight: 750;
+        margin-top: 8px;
+        overflow-wrap: anywhere;
+    }
+
+    .risk-page .form-label {
+        color: #dceaff;
+        font-size: 13px;
+    }
+
+    .risk-page .form-control,
+    .risk-page .form-select {
+        background-color: #0b1627;
+        border: 1px solid #34465e;
+        color: #edf5ff;
+        border-radius: 8px;
+    }
+
+    .risk-page .form-control:focus,
+    .risk-page .form-select:focus {
+        background-color: #0b1627;
+        color: #fff;
+        border-color: var(--risk-cyan);
+        box-shadow: 0 0 0 .2rem rgba(57, 228, 232, .12);
+    }
+
+    .risk-page .form-control::placeholder {
+        color: #8195ad;
+    }
+
+    .risk-page .form-select option {
+        background: #111c2e;
+        color: #fff;
+    }
+
+    .risk-page .btn-primary {
+        background: var(--risk-blue);
+        border-color: var(--risk-blue);
+        color: #061422;
+        font-weight: 700;
+    }
+
+    .risk-page .btn-primary:hover {
+        background: #79d1ff;
+        border-color: #79d1ff;
+    }
+
+    .risk-page .btn-outline-secondary {
+        border-color: #52647a;
+        color: #dceaff;
+    }
+
+    .risk-page .btn-outline-secondary:hover {
+        background: #26364d;
+        color: white;
+    }
+
+    .risk-page .risk-divider {
+        border-color: var(--risk-border);
+        opacity: 1;
+    }
+
+    .risk-page .risk-back {
+        color: var(--risk-cyan);
+        text-decoration: none;
+        font-size: 12px;
+    }
+
+    .risk-page .risk-back:hover {
+        text-decoration: underline;
+    }
+
+    .risk-page .risk-reason {
+        background: #0d1727;
+        border: 1px solid var(--risk-border);
+        border-radius: 9px;
+        padding: 15px;
+        overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 576px) {
+        .risk-page {
+            padding: 16px;
+        }
+
+        .risk-page .risk-heading {
+            font-size: 21px;
+        }
+
+        .risk-page .risk-stat-value {
+            font-size: 23px;
+        }
+    }
+</style>
+
+<div class="container-fluid px-lg-4">
+    <div class="risk-page">
+
+        <!-- PAGE HEADER -->
+        <div class="mb-4">
+            <a href="{% url 'security_report_detail' report.id %}"
+               class="risk-back">
+                &larr; Back to Report
+            </a>
+
+            <div class="d-flex flex-wrap justify-content-between
+                        align-items-start gap-3 mt-3">
+                <div>
+                    <h1 class="risk-heading mb-2">
+                        Threat Risk Assessment
+                    </h1>
+
+                    <p class="risk-muted mb-0">
+                        Evaluate the likelihood and potential impact of a threat.
+                    </p>
+                </div>
+
+                <span class="badge rounded-pill text-bg-info">
+                    Report #{{ report.id }}
+                </span>
+            </div>
+        </div>
+
+        <!-- REPORT INFORMATION -->
+        <div class="risk-panel p-4 mb-4">
+            <div class="risk-muted small mb-2">
+                ASSESSMENT TARGET
+            </div>
+
+            <h2 class="h5 fw-bold mb-0">
+                {{ report.title }}
+            </h2>
+        </div>
+
+        <!-- CURRENT ASSESSMENT -->
+        {% if assessment %}
+            <div class="risk-panel p-4 mb-4">
+
+                <div class="d-flex flex-wrap justify-content-between
+                            align-items-center gap-2 mb-4">
+                    <h2 class="risk-section-title mb-0">
+                        Current Risk Assessment
+                    </h2>
+
+                    <span class="risk-muted small">
+                        Updated:
+                        {{ assessment.updated_at|date:"d M Y, h:i A" }}
+                    </span>
+                </div>
+
+                <div class="row g-3 mb-4">
+
+                    <!-- RISK SCORE -->
+                    <div class="col-sm-6 col-lg-4">
+                        <div class="risk-stat">
+                            <div class="risk-stat-label">
+                                Risk Score
+                            </div>
+
+                            <div class="risk-stat-value">
+                                {{ assessment.risk_score }}<span
+                                    class="risk-muted fs-6"> / 25</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RISK LEVEL -->
+                    <div class="col-sm-6 col-lg-4">
+                        <div class="risk-stat">
+                            <div class="risk-stat-label">
+                                Risk Level
+                            </div>
+
+                            <div class="mt-3">
+                                {% if assessment.risk_level == "CRITICAL" %}
+                                    <span class="badge text-bg-danger fs-6">
+                                        Critical
+                                    </span>
+                                {% elif assessment.risk_level == "HIGH" %}
+                                    <span class="badge text-bg-warning fs-6">
+                                        High
+                                    </span>
+                                {% elif assessment.risk_level == "MEDIUM" %}
+                                    <span class="badge text-bg-info fs-6">
+                                        Medium
+                                    </span>
+                                {% else %}
+                                    <span class="badge text-bg-success fs-6">
+                                        Low
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- LAST UPDATED -->
+                    <div class="col-sm-6 col-lg-4">
+                        <div class="risk-stat">
+                            <div class="risk-stat-label">
+                                Assessment Updated
+                            </div>
+
+                            <div class="risk-stat-value fs-5">
+                                {{ assessment.updated_at|date:"d M Y" }}
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- LIKELIHOOD AND IMPACT -->
+                <h3 class="risk-section-title mb-3">
+                    Risk Factors
+                </h3>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <div class="risk-stat">
+                            <div class="risk-stat-label">
+                                Likelihood
+                            </div>
+
+                            <div class="risk-stat-value">
+                                {{ assessment.likelihood }}<span
+                                    class="risk-muted fs-6"> / 5</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="risk-stat">
+                            <div class="risk-stat-label">
+                                Potential Impact
+                            </div>
+
+                            <div class="risk-stat-value">
+                                {{ assessment.impact }}<span
+                                    class="risk-muted fs-6"> / 5</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ASSESSMENT REASON -->
+                <h3 class="risk-section-title mb-3">
+                    Assessment Rationale
+                </h3>
+
+                <div class="risk-reason">
+                    {{ assessment.rationale|linebreaksbr }}
+                </div>
+
+            </div>
+        {% endif %}
+
+        <!-- CREATE OR UPDATE ASSESSMENT -->
+        <div class="risk-panel">
+
+            <div class="p-4"
+                 style="border-bottom: 1px solid #26364d;">
+                <h2 class="risk-section-title mb-1">
+                    {% if assessment %}
+                        Update Risk Assessment
+                    {% else %}
+                        Create Risk Assessment
+                    {% endif %}
+                </h2>
+
+                <p class="risk-muted small mb-0 mt-2">
+                    Enter the likelihood, impact, and reason for this assessment.
+                </p>
+            </div>
+
+            <div class="p-4">
+                <form method="post">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <!-- LIKELIHOOD -->
+                    <div class="mb-4">
+                        <label for="{{ form.likelihood.id_for_label }}"
+                               class="form-label fw-semibold">
+                            Likelihood
+                        </label>
+
+                        {{ form.likelihood }}
+
+                        {% for error in form.likelihood.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- IMPACT -->
+                    <div class="mb-4">
+                        <label for="{{ form.impact.id_for_label }}"
+                               class="form-label fw-semibold">
+                            Potential Impact
+                        </label>
+
+                        {{ form.impact }}
+
+                        {% for error in form.impact.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- RATIONALE -->
+                    <div class="mb-4">
+                        <label for="{{ form.rationale.id_for_label }}"
+                               class="form-label fw-semibold">
+                            Reason for Assessment
+                        </label>
+
+                        {{ form.rationale }}
+
+                        {% for error in form.rationale.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ error }}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- ACTIONS -->
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit"
+                                class="btn btn-primary px-4">
+                            Save Risk Assessment
+                        </button>
+
+                        <a href="{% url 'security_report_detail' report.id %}"
+                           class="btn btn-outline-secondary px-4">
+                            Cancel
+                        </a>
+                    </div>
+
+                </form>
+            </div>
+
+        </div>
+
+        <!-- NOTICE -->
+        <div class="mt-4 p-3 rounded-3"
+             style="background:#102638; border:1px solid #23455b;">
+            <div class="fw-bold mb-1">
+                🔐 Risk Assessment Reminder
+            </div>
+
+            <div class="risk-muted small">
+                Assess likelihood and impact using the available evidence.
+                A risk score supports investigation; it does not independently
+                prove that a threat is malicious.
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

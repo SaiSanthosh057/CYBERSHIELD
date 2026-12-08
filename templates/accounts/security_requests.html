@@ -1,0 +1,92 @@
+
+{% extends "base.html" %}
+
+{% block title %}Security Requests | CyberShield{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Security Team Requests</h2>
+            <p class="text-secondary mb-0">
+                Review and approve access requests.
+            </p>
+        </div>
+        <a href="{% url 'dashboard' %}"
+           class="btn btn-outline-secondary">
+            Back to Dashboard
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in message %}
+            <div class="alert alert-{{ message.tags|default:'info' }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            {% for profile in pending_requests %}
+                <div class="border rounded-3 p-3 mb-3">
+                    <div class="d-flex flex-wrap justify-content-between
+                                align-items-center gap-3">
+
+                        <div>
+                            <h5 class="mb-1">
+                                {{ profile.user.username }}
+                            </h5>
+
+                            <div class="text-secondary small">
+                                {{ profile.user.get_full_name }}
+                            </div>
+
+                            <div class="text-secondary small">
+                                {{ profile.user.email }}
+                            </div>
+
+                            <span class="badge bg-warning text-dark mt-2">
+                                Pending Approval
+                            </span>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <form method="POST"
+                                  action="{% url 'approve_security_request' profile.id %}">
+                                {% csrf_token %}
+                                <button type="submit"
+                                        class="btn btn-success">
+                                    Approve
+                                </button>
+                            </form>
+
+                            <form method="POST"
+                                  action="{% url 'reject_security_request' profile.id %}">
+                                {% csrf_token %}
+                                <button type="submit"
+                                        class="btn btn-outline-danger"
+                                        onclick="return confirm('Reject this request?')">
+                                    Reject
+                                </button>
+                            </form>
+                        </div>
+
+                    </div>
+                </div>
+
+            {% empty %}
+                <div class="text-center py-5">
+                    <h5>No Pending Requests</h5>
+                    <p class="text-secondary mb-0">
+                        New Security Team requests will appear here.
+                    </p>
+                </div>
+            {% endfor %}
+
+        </div>
+    </div>
+</div>
+{% endblock %}

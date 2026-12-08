@@ -1,0 +1,599 @@
+
+{% extends "base.html" %}
+
+{% block title %}Security Dashboard | CyberShield{% endblock %}
+
+{% block extra_css %}
+<style>
+    .security-page {
+        color: #e2e8f0;
+    }
+
+    .security-page .page-title {
+        color: #f8fafc;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+    }
+
+    .security-page .muted-text {
+        color: #94a3b8;
+    }
+
+    .security-page .panel {
+        background: linear-gradient(145deg, #111e32, #0d1728);
+        border: 1px solid #26364d;
+        border-radius: 15px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+    }
+
+    .security-page .panel-header {
+        padding: 18px 22px;
+        border-bottom: 1px solid #26364d;
+    }
+
+    .security-page .panel-title {
+        color: #f1f5f9;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .security-page .stat-card {
+        padding: 22px;
+        height: 100%;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .security-page .stat-card:hover {
+        transform: translateY(-3px);
+        border-color: #22d3ee;
+    }
+
+    .security-page .stat-label {
+        color: #a7b6ca;
+        font-size: 0.88rem;
+        margin-bottom: 9px;
+    }
+
+    .security-page .stat-number {
+        font-size: 2rem;
+        line-height: 1.2;
+        font-weight: 800;
+        margin-bottom: 9px;
+        color: #f8fafc;
+    }
+
+    .security-page .stat-description {
+        color: #8fa2bb;
+        font-size: 0.82rem;
+        margin: 0;
+    }
+
+    .security-page .stat-icon {
+        width: 43px;
+        height: 43px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        font-size: 1.25rem;
+        margin-bottom: 15px;
+    }
+
+    .security-page .cyan { color: #22d3ee; }
+    .security-page .yellow { color: #fbbf24; }
+    .security-page .blue { color: #60a5fa; }
+    .security-page .green { color: #4ade80; }
+    .security-page .red { color: #fb7185; }
+
+    .security-page .soft-cyan { background: rgba(34, 211, 238, 0.12); }
+    .security-page .soft-yellow { background: rgba(251, 191, 36, 0.12); }
+    .security-page .soft-blue { background: rgba(96, 165, 250, 0.12); }
+    .security-page .soft-green { background: rgba(74, 222, 128, 0.12); }
+    .security-page .soft-red { background: rgba(251, 113, 133, 0.12); }
+
+    .security-page .form-control,
+    .security-page .form-select {
+        background-color: #0b1525;
+        color: #e2e8f0;
+        border: 1px solid #34465e;
+        border-radius: 9px;
+        min-height: 43px;
+    }
+
+    .security-page .form-control::placeholder {
+        color: #8496ad;
+    }
+
+    .security-page .form-control:focus,
+    .security-page .form-select:focus {
+        background-color: #0b1525;
+        color: #f8fafc;
+        border-color: #22d3ee;
+        box-shadow: 0 0 0 0.2rem rgba(34, 211, 238, 0.12);
+    }
+
+    .security-page .form-select option {
+        background: #0b1525;
+        color: #e2e8f0;
+    }
+
+    .security-page .btn-cyber {
+        background: #0891b2;
+        border: 1px solid #0891b2;
+        color: #ffffff;
+        border-radius: 9px;
+        font-weight: 700;
+        min-height: 43px;
+    }
+
+    .security-page .btn-cyber:hover {
+        background: #0e7490;
+        border-color: #0e7490;
+        color: #ffffff;
+    }
+
+    .security-page .btn-outline-cyber {
+        border: 1px solid #26758a;
+        color: #67e8f9;
+        border-radius: 9px;
+        font-weight: 600;
+        padding: 10px 15px;
+    }
+
+    .security-page .btn-outline-cyber:hover {
+        background: rgba(34, 211, 238, 0.1);
+        color: #cffafe;
+        border-color: #22d3ee;
+    }
+
+    .security-page .table {
+        --bs-table-bg: transparent;
+        --bs-table-color: #dbe5f2;
+        --bs-table-border-color: #26364d;
+        --bs-table-hover-bg: rgba(34, 211, 238, 0.05);
+        --bs-table-hover-color: #ffffff;
+        margin-bottom: 0;
+    }
+
+    .security-page .table thead th {
+        background: #0b1525;
+        color: #94a3b8;
+        border-bottom: 1px solid #26364d;
+        padding: 15px 13px;
+        white-space: nowrap;
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.45px;
+    }
+
+    .security-page .table tbody td {
+        padding: 16px 13px;
+        vertical-align: middle;
+    }
+
+    .security-page .threat-link {
+        color: #67e8f9;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .security-page .threat-link:hover {
+        color: #a5f3fc;
+        text-decoration: underline;
+    }
+
+    .security-page .report-id {
+        color: #8496ad;
+        font-size: 0.78rem;
+    }
+
+    .security-page .category-badge {
+        display: inline-block;
+        background: rgba(148, 163, 184, 0.09);
+        border: 1px solid #34465e;
+        color: #cbd5e1;
+        border-radius: 7px;
+        padding: 5px 8px;
+        font-size: 0.8rem;
+        white-space: nowrap;
+    }
+
+    .security-page .status-badge,
+    .security-page .severity-badge {
+        display: inline-block;
+        border-radius: 7px;
+        padding: 6px 9px;
+        font-size: 0.76rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .security-page .badge-pending {
+        color: #fcd34d;
+        background: rgba(251, 191, 36, 0.12);
+        border: 1px solid rgba(251, 191, 36, 0.25);
+    }
+
+    .security-page .badge-investigating {
+        color: #93c5fd;
+        background: rgba(96, 165, 250, 0.12);
+        border: 1px solid rgba(96, 165, 250, 0.25);
+    }
+
+    .security-page .badge-resolved {
+        color: #86efac;
+        background: rgba(74, 222, 128, 0.12);
+        border: 1px solid rgba(74, 222, 128, 0.25);
+    }
+
+    .security-page .badge-critical {
+        color: #fda4af;
+        background: rgba(251, 113, 133, 0.13);
+        border: 1px solid rgba(251, 113, 133, 0.3);
+    }
+
+    .security-page .badge-high {
+        color: #fcd34d;
+        background: rgba(251, 191, 36, 0.12);
+        border: 1px solid rgba(251, 191, 36, 0.25);
+    }
+
+    .security-page .badge-medium {
+        color: #67e8f9;
+        background: rgba(34, 211, 238, 0.12);
+        border: 1px solid rgba(34, 211, 238, 0.25);
+    }
+
+    .security-page .badge-low {
+        color: #86efac;
+        background: rgba(74, 222, 128, 0.12);
+        border: 1px solid rgba(74, 222, 128, 0.25);
+    }
+
+    .security-page .pagination {
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .security-page .page-link {
+        background: #0b1525;
+        color: #67e8f9;
+        border: 1px solid #34465e;
+        border-radius: 7px;
+    }
+
+    .security-page .page-link:hover {
+        background: #14263d;
+        color: #cffafe;
+    }
+
+    .security-page .page-item.active .page-link {
+        background: #0891b2;
+        border-color: #0891b2;
+        color: #ffffff;
+    }
+
+    .security-page .page-item.disabled .page-link {
+        background: #111e32;
+        color: #64748b;
+        border-color: #26364d;
+    }
+
+    .security-page .empty-state {
+        padding: 50px 20px;
+        text-align: center;
+    }
+
+    .security-page .empty-icon {
+        width: 75px;
+        height: 75px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 18px;
+        border-radius: 20px;
+        background: rgba(34, 211, 238, 0.1);
+        color: #22d3ee;
+        font-size: 2rem;
+    }
+
+    @media (max-width: 576px) {
+        .security-page .stat-card {
+            padding: 16px;
+        }
+
+        .security-page .stat-number {
+            font-size: 1.7rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4 security-page">
+
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="cyan">▰</span>
+                <span class="cyan small fw-bold text-uppercase">
+                    Security Operations Center
+                </span>
+            </div>
+
+            <h2 class="page-title mb-2">Security Team Dashboard</h2>
+            <p class="muted-text mb-0">
+                Monitor, filter and investigate reported cyber threats.
+            </p>
+        </div>
+
+        <a href="{% url 'security_analytics' %}" class="btn btn-outline-cyber">
+            ▥ Security Analytics
+        </a>
+    </div>
+
+    <!-- Search and Filters -->
+    <div class="panel mb-4">
+        <div class="panel-header">
+            <h5 class="panel-title">Search &amp; Filter Reports</h5>
+            <p class="muted-text small mb-0 mt-1">
+                Narrow the list by title, investigation status or severity.
+            </p>
+        </div>
+
+        <div class="p-3 p-md-4">
+            <form method="GET" action="{% url 'security_dashboard' %}" class="row g-3">
+
+                <div class="col-lg-5">
+                    <label for="reportSearch" class="form-label small muted-text">
+                        Search report
+                    </label>
+                    <input
+                        id="reportSearch"
+                        type="text"
+                        name="search"
+                        class="form-control"
+                        placeholder="Search by report title..."
+                        value="{{ search }}"
+                    >
+                </div>
+
+                <div class="col-lg-3">
+                    <label for="reportStatus" class="form-label small muted-text">
+                        Status
+                    </label>
+                    <select id="reportStatus" name="status" class="form-select">
+                        <option value="">All Status</option>
+                        <option value="PENDING" {% if selected_status == "PENDING" %}selected{% endif %}>Pending</option>
+                        <option value="INVESTIGATING" {% if selected_status == "INVESTIGATING" %}selected{% endif %}>Investigating</option>
+                        <option value="RESOLVED" {% if selected_status == "RESOLVED" %}selected{% endif %}>Resolved</option>
+                    </select>
+                </div>
+
+                <div class="col-lg-3">
+                    <label for="reportSeverity" class="form-label small muted-text">
+                        Severity
+                    </label>
+                    <select id="reportSeverity" name="severity" class="form-select">
+                        <option value="">All Severity</option>
+                        <option value="LOW" {% if selected_severity == "LOW" %}selected{% endif %}>Low</option>
+                        <option value="MEDIUM" {% if selected_severity == "MEDIUM" %}selected{% endif %}>Medium</option>
+                        <option value="HIGH" {% if selected_severity == "HIGH" %}selected{% endif %}>High</option>
+                        <option value="CRITICAL" {% if selected_severity == "CRITICAL" %}selected{% endif %}>Critical</option>
+                    </select>
+                </div>
+
+                <div class="col-lg-1 d-flex align-items-end">
+                    <button type="submit" class="btn btn-cyber w-100" aria-label="Search reports">
+                        🔍
+                    </button>
+                </div>
+
+                {% if search or selected_status or selected_severity %}
+                <div class="col-12">
+                    <a href="{% url 'security_dashboard' %}" class="small cyan text-decoration-none">
+                        Clear all filters
+                    </a>
+                </div>
+                {% endif %}
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Total Reports -->
+    <div class="row justify-content-center mb-4">
+        <div class="col-12 col-sm-8 col-lg-5">
+            <div class="panel stat-card text-center">
+                <div class="stat-icon soft-red red mx-auto">▤</div>
+                <div class="stat-label">TOTAL REPORTS</div>
+                <h2 class="stat-number">
+                    {{ pending_count|add:investigating_count|add:resolved_count }}
+                </h2>
+                <p class="stat-description">Threat reports across all statuses</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Statistics -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="panel stat-card">
+                <div class="stat-icon soft-yellow yellow">◷</div>
+                <div class="stat-label">Pending Reports</div>
+                <h3 class="stat-number yellow">{{ pending_count|default:0 }}</h3>
+                <p class="stat-description">Waiting for investigation</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="panel stat-card">
+                <div class="stat-icon soft-blue blue">⌕</div>
+                <div class="stat-label">Under Investigation</div>
+                <h3 class="stat-number blue">{{ investigating_count|default:0 }}</h3>
+                <p class="stat-description">Currently being investigated</p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="panel stat-card">
+                <div class="stat-icon soft-green green">✓</div>
+                <div class="stat-label">Resolved Reports</div>
+                <h3 class="stat-number green">{{ resolved_count|default:0 }}</h3>
+                <p class="stat-description">Marked as resolved</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Threat Reports -->
+    <div class="panel">
+        <div class="panel-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <h5 class="panel-title">Threat Reports</h5>
+                <p class="muted-text small mb-0 mt-1">
+                    Review reports and open a record to investigate it.
+                </p>
+            </div>
+            <span class="category-badge">
+                {% if reports %}Reports found{% else %}No matching reports{% endif %}
+            </span>
+        </div>
+
+        {% if reports %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th class="ps-4">#</th>
+                        <th>Threat</th>
+                        <th>Category</th>
+                        <th>Severity</th>
+                        <th>Reporter</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for report in reports %}
+                    <tr>
+                        <td class="ps-4 muted-text">{{ forloop.counter }}</td>
+
+                        <td>
+                            <a
+                                href="{% url 'security_report_detail' report.id %}"
+                                class="threat-link"
+                            >
+                                {{ report.title }}
+                            </a>
+                            <div class="report-id">Report #{{ report.id }}</div>
+                        </td>
+
+                        <td>
+                            <span class="category-badge">{{ report.category }}</span>
+                        </td>
+
+                        <td>
+                            {% if report.severity == "CRITICAL" %}
+                                <span class="severity-badge badge-critical">Critical</span>
+                            {% elif report.severity == "HIGH" %}
+                                <span class="severity-badge badge-high">High</span>
+                            {% elif report.severity == "MEDIUM" %}
+                                <span class="severity-badge badge-medium">Medium</span>
+                            {% else %}
+                                <span class="severity-badge badge-low">Low</span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ report.submitted_by.username }}</td>
+
+                        <td>
+                            {% if report.status == "PENDING" %}
+                                <span class="status-badge badge-pending">Pending</span>
+                            {% elif report.status == "INVESTIGATING" %}
+                                <span class="status-badge badge-investigating">Investigating</span>
+                            {% elif report.status == "RESOLVED" %}
+                                <span class="status-badge badge-resolved">Resolved</span>
+                            {% else %}
+                                <span class="category-badge">{{ report.status }}</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="muted-text text-nowrap">
+                            {{ report.created_at|date:"d M Y" }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        {% if reports.has_other_pages %}
+        <div class="p-3 border-top" style="border-color:#26364d !important;">
+            <nav aria-label="Report pages">
+                <ul class="pagination justify-content-center mb-0">
+
+                    {% if reports.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?search={{ search|urlencode }}&amp;status={{ selected_status|urlencode }}&amp;severity={{ selected_severity|urlencode }}&amp;page={{ reports.previous_page_number }}">
+                            &larr; Previous
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">&larr; Previous</span>
+                    </li>
+                    {% endif %}
+
+                    <li class="page-item active">
+                        <span class="page-link">
+                            Page {{ reports.number }} of {{ reports.paginator.num_pages }}
+                        </span>
+                    </li>
+
+                    {% if reports.has_next %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="?search={{ search|urlencode }}&amp;status={{ selected_status|urlencode }}&amp;severity={{ selected_severity|urlencode }}&amp;page={{ reports.next_page_number }}">
+                            Next &rarr;
+                        </a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">Next &rarr;</span>
+                    </li>
+                    {% endif %}
+
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">🛡️</div>
+            <h5 class="text-light fw-bold">No Threat Reports Found</h5>
+            <p class="muted-text mb-3">
+                No reports match your current search or filter settings.
+            </p>
+            {% if search or selected_status or selected_severity %}
+            <a href="{% url 'security_dashboard' %}" class="btn btn-outline-cyber">
+                Clear Filters
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+    <p class="muted-text small text-center mt-4 mb-0">
+        CyberShield Security Operations · Review reports carefully before marking them resolved.
+    </p>
+
+</div>
+{% endblock %}

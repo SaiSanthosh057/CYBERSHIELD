@@ -1,0 +1,525 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container py-4 py-lg-5">
+
+    <!-- Page Heading -->
+    <div class="mb-4">
+        <div class="d-flex align-items-center gap-3 mb-2">
+            <div class="ti-heading-icon">🛡️</div>
+            <div>
+                <h2 class="ti-title mb-1">Threat Intelligence</h2>
+                <p class="ti-subtitle mb-0">
+                    Investigate suspicious URLs, domains, and IP addresses.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Form -->
+    <div class="ti-panel mb-4">
+        <div class="ti-panel-header">
+            <div class="d-flex align-items-center gap-3">
+                <div class="ti-icon-box">
+                    <span>⌕</span>
+                </div>
+                <div>
+                    <h5 class="mb-1">Indicator Reputation Scanner</h5>
+                    <p class="ti-muted mb-0">
+                        Analyze an indicator using VirusTotal intelligence.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-4">
+            <form method="POST">
+                {% csrf_token %}
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label for="indicator_type"
+                               class="form-label ti-label">
+                            Indicator Type
+                        </label>
+
+                        <select id="indicator_type"
+                                name="indicator_type"
+                                class="form-select ti-input"
+                                required>
+                            <option value="domain"
+                                {% if indicator_type == "domain" %}selected{% endif %}>
+                                Domain
+                            </option>
+                            <option value="url"
+                                {% if indicator_type == "url" %}selected{% endif %}>
+                                URL
+                            </option>
+                            <option value="ip"
+                                {% if indicator_type == "ip" %}selected{% endif %}>
+                                IP Address
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-8">
+                        <label for="indicator"
+                               class="form-label ti-label">
+                            URL, Domain, or IP Address
+                        </label>
+
+                        <input type="text"
+                               id="indicator"
+                               name="indicator"
+                               class="form-control ti-input"
+                               value="{{ indicator|default:'' }}"
+                               placeholder="example.com"
+                               autocomplete="off"
+                               required>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-3 mt-4">
+                    <button type="submit" class="btn ti-scan-btn">
+                        <span class="me-2">⌕</span> Check Reputation
+                    </button>
+
+                    <span class="ti-muted small">
+                        <span class="ti-status-dot"></span>
+                        External threat intelligence lookup
+                    </span>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Error Message -->
+    {% if error %}
+    <div class="ti-alert ti-alert-warning mb-4" role="alert">
+        <strong>⚠ Notice:</strong> {{ error }}
+    </div>
+    {% endif %}
+
+    <!-- Results -->
+    {% if result %}
+    <div class="ti-panel mb-4">
+
+        <div class="ti-panel-header">
+            <div>
+                <h5 class="mb-1">Analysis Results</h5>
+                <p class="ti-muted mb-0">
+                    Reputation summary returned for the submitted indicator.
+                </p>
+            </div>
+            <span class="ti-result-badge">Analysis Complete</span>
+        </div>
+
+        <div class="p-4">
+
+            <div class="ti-indicator-box mb-4">
+                <div class="ti-muted small mb-2">ANALYZED INDICATOR</div>
+                <div class="d-flex align-items-start gap-2">
+                    <span class="ti-indicator-symbol">◎</span>
+                    <strong class="ti-indicator-value">
+                        {{ result.indicator }}
+                    </strong>
+                </div>
+            </div>
+
+            <!-- Detection Statistics -->
+            <div class="row g-3">
+
+                <div class="col-6 col-lg-3">
+                    <div class="ti-stat ti-stat-danger">
+                        <div class="ti-stat-label">Malicious</div>
+                        <div class="ti-stat-value">
+                            {{ result.malicious|default:0 }}
+                        </div>
+                        <div class="ti-stat-note">Malicious detections</div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-lg-3">
+                    <div class="ti-stat ti-stat-warning">
+                        <div class="ti-stat-label">Suspicious</div>
+                        <div class="ti-stat-value">
+                            {{ result.suspicious|default:0 }}
+                        </div>
+                        <div class="ti-stat-note">Suspicious detections</div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-lg-3">
+                    <div class="ti-stat ti-stat-success">
+                        <div class="ti-stat-label">Harmless</div>
+                        <div class="ti-stat-value">
+                            {{ result.harmless|default:0 }}
+                        </div>
+                        <div class="ti-stat-note">Harmless classifications</div>
+                    </div>
+                </div>
+
+                <div class="col-6 col-lg-3">
+                    <div class="ti-stat ti-stat-neutral">
+                        <div class="ti-stat-label">Undetected</div>
+                        <div class="ti-stat-value">
+                            {{ result.undetected|default:0 }}
+                        </div>
+                        <div class="ti-stat-note">No detection reported</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Additional Information -->
+            <div class="ti-section-heading mt-4 mb-3">
+                <h6 class="mb-0">Additional Intelligence</h6>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <div class="ti-info-card">
+                        <div class="ti-info-label">Community Reputation</div>
+                        <div class="ti-info-value">
+                            {% if result.reputation != None %}
+                                {{ result.reputation }}
+                            {% else %}
+                                Not available
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="ti-info-card">
+                        <div class="ti-info-label">Country</div>
+                        <div class="ti-info-value">
+                            {{ result.country|default:"Not available" }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="ti-info-card">
+                        <div class="ti-info-label">Network Owner</div>
+                        <div class="ti-info-value">
+                            {{ result.as_owner|default:"Not available" }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ti-alert ti-alert-info mt-4 mb-0">
+                <strong>Security note:</strong>
+                These results are evidence, not a guarantee of safety.
+                A low detection count or missing report does not prove that
+                an indicator is safe.
+            </div>
+
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Privacy Warning -->
+    <div class="ti-alert ti-alert-warning">
+        <div class="d-flex gap-3">
+            <span class="ti-warning-icon">⚠</span>
+            <div>
+                <strong>Privacy & Data Protection</strong>
+                <p class="mb-0 mt-1">
+                    Avoid submitting confidential URLs, private information,
+                    or personal data to external threat intelligence services.
+                    Follow your organization's security policy.
+                </p>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ti-heading-icon {
+        width: 54px;
+        height: 54px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 27px;
+        border-radius: 15px;
+        color: #67e8f9;
+        background: rgba(34, 211, 238, 0.10);
+        border: 1px solid rgba(34, 211, 238, 0.25);
+    }
+
+    .ti-title {
+        color: #e5f3ff;
+        font-size: clamp(1.5rem, 3vw, 2rem);
+        font-weight: 750;
+        letter-spacing: -0.5px;
+    }
+
+    .ti-subtitle,
+    .ti-muted {
+        color: #94a9c4;
+        font-size: 0.9rem;
+    }
+
+    .ti-panel {
+        overflow: hidden;
+        background: #111d30;
+        border: 1px solid #263b55;
+        border-radius: 18px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+    }
+
+    .ti-panel-header {
+        padding: 20px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 15px;
+        background: #15243a;
+        border-bottom: 1px solid #263b55;
+    }
+
+    .ti-panel-header h5 {
+        color: #e5f3ff;
+        font-weight: 700;
+    }
+
+    .ti-icon-box {
+        width: 44px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        border-radius: 12px;
+        color: #67e8f9;
+        background: rgba(34, 211, 238, 0.10);
+        border: 1px solid rgba(34, 211, 238, 0.22);
+        font-size: 28px;
+    }
+
+    .ti-label {
+        color: #d5e5f8;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .ti-input {
+        min-height: 46px;
+        color: #e5f3ff;
+        background-color: #0c1728;
+        border: 1px solid #344a65;
+        border-radius: 10px;
+    }
+
+    .ti-input:focus {
+        color: #ffffff;
+        background-color: #0c1728;
+        border-color: #22d3ee;
+        box-shadow: 0 0 0 0.2rem rgba(34, 211, 238, 0.13);
+    }
+
+    .ti-input option {
+        color: #e5f3ff;
+        background: #111d30;
+    }
+
+    .ti-input::placeholder {
+        color: #7187a3;
+    }
+
+    .ti-scan-btn {
+        min-height: 44px;
+        padding: 10px 22px;
+        border: 1px solid #22d3ee;
+        border-radius: 10px;
+        color: #071521;
+        background: #22d3ee;
+        font-weight: 750;
+        transition: 0.2s ease;
+    }
+
+    .ti-scan-btn:hover {
+        color: #071521;
+        background: #67e8f9;
+        border-color: #67e8f9;
+        transform: translateY(-1px);
+    }
+
+    .ti-status-dot {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        margin-right: 5px;
+        border-radius: 50%;
+        background: #22d3ee;
+    }
+
+    .ti-result-badge {
+        padding: 7px 11px;
+        color: #67e8f9;
+        background: rgba(34, 211, 238, 0.09);
+        border: 1px solid rgba(34, 211, 238, 0.25);
+        border-radius: 20px;
+        font-size: 0.78rem;
+        font-weight: 700;
+    }
+
+    .ti-indicator-box {
+        padding: 17px 19px;
+        background: #0c1728;
+        border: 1px solid #263b55;
+        border-radius: 12px;
+    }
+
+    .ti-indicator-symbol {
+        color: #67e8f9;
+        font-size: 20px;
+    }
+
+    .ti-indicator-value {
+        min-width: 0;
+        overflow-wrap: anywhere;
+        color: #e5f3ff;
+        font-size: 1rem;
+    }
+
+    .ti-stat {
+        height: 100%;
+        padding: 20px;
+        border: 1px solid;
+        border-radius: 14px;
+        background: #0d192a;
+    }
+
+    .ti-stat-label {
+        font-size: 0.86rem;
+        font-weight: 650;
+    }
+
+    .ti-stat-value {
+        margin: 9px 0 4px;
+        font-size: clamp(1.7rem, 4vw, 2.2rem);
+        line-height: 1.2;
+        font-weight: 800;
+    }
+
+    .ti-stat-note {
+        color: #8fa4bf;
+        font-size: 0.75rem;
+    }
+
+    .ti-stat-danger {
+        border-color: rgba(248, 113, 113, 0.4);
+    }
+
+    .ti-stat-danger .ti-stat-label,
+    .ti-stat-danger .ti-stat-value {
+        color: #fb8585;
+    }
+
+    .ti-stat-warning {
+        border-color: rgba(251, 191, 36, 0.4);
+    }
+
+    .ti-stat-warning .ti-stat-label,
+    .ti-stat-warning .ti-stat-value {
+        color: #fbbf24;
+    }
+
+    .ti-stat-success {
+        border-color: rgba(52, 211, 153, 0.4);
+    }
+
+    .ti-stat-success .ti-stat-label,
+    .ti-stat-success .ti-stat-value {
+        color: #34d399;
+    }
+
+    .ti-stat-neutral {
+        border-color: #40516a;
+    }
+
+    .ti-stat-neutral .ti-stat-label,
+    .ti-stat-neutral .ti-stat-value {
+        color: #c0cee0;
+    }
+
+    .ti-section-heading {
+        padding-bottom: 12px;
+        border-bottom: 1px solid #263b55;
+    }
+
+    .ti-section-heading h6 {
+        color: #e5f3ff;
+        font-weight: 700;
+    }
+
+    .ti-info-card {
+        height: 100%;
+        padding: 17px;
+        background: #0c1728;
+        border: 1px solid #263b55;
+        border-radius: 12px;
+    }
+
+    .ti-info-label {
+        margin-bottom: 8px;
+        color: #94a9c4;
+        font-size: 0.8rem;
+    }
+
+    .ti-info-value {
+        color: #e5f3ff;
+        font-weight: 650;
+        overflow-wrap: anywhere;
+    }
+
+    .ti-alert {
+        padding: 17px 19px;
+        border: 1px solid;
+        border-radius: 12px;
+        font-size: 0.9rem;
+    }
+
+    .ti-alert-warning {
+        color: #f4d58d;
+        background: rgba(245, 158, 11, 0.08);
+        border-color: rgba(245, 158, 11, 0.32);
+    }
+
+    .ti-alert-info {
+        color: #a8e7f6;
+        background: rgba(34, 211, 238, 0.07);
+        border-color: rgba(34, 211, 238, 0.25);
+    }
+
+    .ti-warning-icon {
+        color: #fbbf24;
+        font-size: 22px;
+        line-height: 1.2;
+    }
+
+    @media (max-width: 576px) {
+        .ti-panel-header {
+            padding: 17px;
+        }
+
+        .ti-panel .p-4 {
+            padding: 17px !important;
+        }
+
+        .ti-stat {
+            padding: 15px;
+        }
+    }
+</style>
+{% endblock %}

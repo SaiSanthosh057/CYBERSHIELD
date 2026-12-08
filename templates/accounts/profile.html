@@ -1,0 +1,412 @@
+
+{% extends "base.html" %}
+
+{% block title %}My Profile | CyberShield{% endblock %}
+
+{% block content %}
+
+<style>
+    .profile-page {
+        --p-bg: #0b1220;
+        --p-panel: #111c2e;
+        --p-border: #26364d;
+        --p-muted: #9aacc3;
+        --p-cyan: #39e4e8;
+        --p-blue: #32b9ff;
+
+        background: var(--p-bg);
+        color: #edf5ff;
+        padding: 28px;
+        border-radius: 14px;
+        margin: 24px 0;
+    }
+
+    .profile-page .p-panel {
+        background: var(--p-panel);
+        border: 1px solid var(--p-border);
+        border-radius: 12px;
+        color: #edf5ff;
+    }
+
+    .profile-page .p-muted {
+        color: var(--p-muted) !important;
+    }
+
+    .profile-page .p-heading {
+        font-size: 25px;
+        font-weight: 750;
+    }
+
+    .profile-page .p-label {
+        color: var(--p-muted);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+
+    .profile-page .p-value {
+        font-size: 14px;
+        font-weight: 650;
+        margin-top: 7px;
+        overflow-wrap: anywhere;
+    }
+
+    .profile-page .p-info {
+        height: 100%;
+        padding: 17px;
+        background: #0d1727;
+        border: 1px solid var(--p-border);
+        border-radius: 9px;
+    }
+
+    .profile-page .p-avatar {
+        width: 100px;
+        height: 100px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 17px;
+        border-radius: 25px;
+        background: linear-gradient(135deg, #145078, #16334d);
+        border: 1px solid rgba(57, 228, 232, .4);
+        color: var(--p-cyan);
+        font-size: 42px;
+        font-weight: 800;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, .2);
+    }
+
+    .profile-page .p-divider {
+        border-color: var(--p-border);
+        opacity: 1;
+    }
+
+    .profile-page .p-btn-primary {
+        background: var(--p-blue);
+        border-color: var(--p-blue);
+        color: #061422;
+        font-weight: 700;
+    }
+
+    .profile-page .p-btn-primary:hover {
+        background: #79d1ff;
+        border-color: #79d1ff;
+    }
+
+    .profile-page .p-btn-outline {
+        border: 1px solid #40546d;
+        color: #dceaff;
+        background: transparent;
+    }
+
+    .profile-page .p-btn-outline:hover {
+        border-color: var(--p-cyan);
+        color: var(--p-cyan);
+        background: rgba(57, 228, 232, .06);
+    }
+
+    .profile-page .p-security-notice {
+        background: #102638;
+        border: 1px solid #23455b;
+        border-radius: 10px;
+        padding: 16px;
+    }
+
+    .profile-page .p-section-title {
+        font-size: 14px;
+        font-weight: 750;
+    }
+
+    .profile-page .p-account-id {
+        color: var(--p-cyan);
+        font-size: 12px;
+    }
+
+    @media (max-width: 576px) {
+        .profile-page {
+            padding: 15px;
+        }
+
+        .profile-page .p-heading {
+            font-size: 22px;
+        }
+    }
+</style>
+
+<div class="container-fluid px-lg-4">
+    <div class="profile-page">
+
+        <!-- PAGE HEADER -->
+        <div class="d-flex flex-wrap justify-content-between
+                    align-items-center gap-3 mb-4">
+
+            <div>
+                <div class="p-label mb-2">ACCOUNT SETTINGS</div>
+
+                <h1 class="p-heading mb-2">
+                    My Profile
+                </h1>
+
+                <p class="p-muted mb-0">
+                    View your CyberShield account information.
+                </p>
+            </div>
+
+            <span class="badge rounded-pill text-bg-success p-2">
+                ● Secure Account
+            </span>
+
+        </div>
+
+        <div class="row g-5">
+
+            <!-- LEFT PROFILE CARD -->
+            <div class="col-lg-4">
+
+                <div class="p-panel p-4 text-center h-95">
+
+                    <div class="p-avatar">
+                        {{ user.username|first|upper }}
+                    </div>
+
+                    <h2 class="h4 fw-bold mb-2">
+                        {{ user.username }}
+                    </h2>
+
+                    <div class="mb-3">
+                        {% if user.is_superuser %}
+                            <span class="badge text-bg-danger px-3 py-2">
+                                Administrator
+                            </span>
+                        {% elif user.profile.role == "SECURITY" %}
+                            <span class="badge text-bg-primary px-3 py-2">
+                                Security Team
+                            </span>
+                        {% elif user.profile.role == "ADMIN" %}
+                            <span class="badge text-bg-danger px-3 py-2">
+                                Administrator
+                            </span>
+                        {% else %}
+                            <span class="badge text-bg-secondary px-3 py-2">
+                                User
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <p class="p-muted small mb-4">
+                        CyberShield Security Platform
+                    </p>
+
+                    <div class="p-info text-start">
+                        <div class="d-flex justify-content-between
+                                    align-items-center gap-2">
+                            <span class="p-muted small">
+                                Account Status
+                            </span>
+
+                            {% if user.is_active %}
+                                <span class="badge text-bg-success">
+                                    Active
+                                </span>
+                            {% else %}
+                                <span class="badge text-bg-danger">
+                                    Inactive
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <hr class="p-divider my-4">
+
+                    <div class="p-muted small">
+                        Member since
+                    </div>
+
+                    <div class="fw-semibold mt-2">
+                        {{ user.date_joined|date:"d M Y" }}
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- RIGHT PROFILE DETAILS -->
+            <div class="col-lg-8">
+
+                <div class="p-panel p-4">
+
+                    <h2 class="p-section-title mb-1">
+                        Account Information
+                    </h2>
+
+                    <p class="p-muted small mb-4">
+                        Your registered account details and assigned role.
+                    </p>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <div class="p-info">
+                                <div class="p-label">USERNAME</div>
+                                <div class="p-value">
+                                    {{ user.username }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="p-info">
+                                <div class="p-label">EMAIL ADDRESS</div>
+                                <div class="p-value">
+                                    {{ user.email|default:"Not provided" }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="p-info">
+                                <div class="p-label">ACCOUNT ROLE</div>
+                                <div class="p-value">
+                                    {% if user.is_superuser %}
+                                        Administrator
+                                    {% elif user.profile.role == "SECURITY" %}
+                                        Security Team
+                                    {% elif user.profile.role == "ADMIN" %}
+                                        Administrator
+                                    {% else %}
+                                        User
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="p-info">
+                                <div class="p-label">ACCOUNT STATUS</div>
+                                <div class="p-value">
+                                    {% if user.is_active %}
+                                        <span style="color:#35d49a">
+                                            ● Active
+                                        </span>
+                                    {% else %}
+                                        <span style="color:#ff667c">
+                                            ● Inactive
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- SECURITY INFORMATION -->
+                    <hr class="p-divider my-4">
+
+                    <h2 class="p-section-title mb-3">
+                        🔐 Security Information
+                    </h2>
+
+                    <div class="p-security-notice">
+                        <div class="fw-bold mb-1">
+                            Your account access is protected
+                        </div>
+
+                        <p class="p-muted small mb-0">
+                            CyberShield uses authenticated access to protect
+                            threat reports and security information. Keep
+                            your password private and sign out when finished.
+                        </p>
+                    </div>
+
+                    <!-- QUICK ACTIONS -->
+                    <hr class="p-divider my-4">
+
+                    <h2 class="p-section-title mb-3">
+                        Quick Actions
+                    </h2>
+
+                    {% if user.is_superuser or user.profile.role == "SECURITY" or user.profile.role == "ADMIN" %}
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <a href="{% url 'security_dashboard' %}"
+                                   class="btn p-btn-primary w-100 py-2">
+                                    🛡️ Security Dashboard
+                                </a>
+                            </div>
+
+                            <div class="col-md-6">
+                                <a href="{% url 'security_analytics' %}"
+                                   class="btn p-btn-outline w-100 py-2">
+                                    📊 Security Analytics
+                                </a>
+                            </div>
+
+                            <div class="col-md-6">
+                                <a href="{% url 'threat_intelligence' %}"
+                                   class="btn p-btn-outline w-100 py-2">
+                                    ◎ Threat Intelligence
+                                </a>
+                            </div>
+
+                            <div class="col-md-6">
+                                <a href="{% url 'security_audit_logs' %}"
+                                   class="btn p-btn-outline w-100 py-2">
+                                    ◷ Security Audit Logs
+                                </a>
+                            </div>
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <a href="{% url 'my_reports' %}"
+                                   class="btn p-btn-outline w-100 py-2">
+                                    📋 My Reports
+                                </a>
+                            </div>
+
+                            <div class="col-md-6">
+                                <a href="{% url 'create_report' %}"
+                                   class="btn p-btn-primary w-100 py-2">
+                                    🛡️ Report a Threat
+                                </a>
+                            </div>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+
+        <!-- BOTTOM INFORMATION -->
+        <div class="p-panel p-3 p-md-4 mt-4">
+            <div class="d-flex flex-wrap justify-content-between
+                        align-items-center gap-3">
+
+                <div>
+                    <div class="fw-bold mb-1">
+                        🛡️ CyberShield Security Platform
+                    </div>
+
+                    <p class="p-muted small mb-0">
+                        Securely report, monitor, and investigate
+                        cybersecurity threats.
+                    </p>
+                </div>
+
+                <div class="p-account-id">
+                    Account ID: #{{ user.id }}
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

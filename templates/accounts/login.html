@@ -1,0 +1,340 @@
+
+{% extends "base.html" %}
+
+{% block title %}Sign In | CyberShield{% endblock %}
+
+{% block content %}
+<style>
+    .cyber-login {
+        min-height: 85vh;
+        display: flex;
+        overflow: hidden;
+        border-radius: 22px;
+        background: #080e21;
+        border: 1px solid #d8e5f5;
+        box-shadow: 0 20px 55px rgba(15, 40, 90, .18);
+        margin: 20px auto;
+    }
+
+    .cyber-login-form {
+        flex: 0 0 46%;
+        padding: clamp(24px, 5vw, 65px);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        color: #fff;
+        background:
+            radial-gradient(ellipse at 35% 25%,
+                rgba(0, 220, 220, .25), transparent 45%),
+            radial-gradient(ellipse at 80% 100%,
+                rgba(0, 75, 255, .30), transparent 45%),
+            #080e21;
+    }
+
+    .cyber-login-form h1 {
+        font-size: clamp(30px, 3vw, 42px);
+        font-weight: 750;
+        margin-bottom: 12px;
+    }
+
+    .cyber-login-form .intro {
+        color: #cbd5e1;
+        margin-bottom: 30px;
+    }
+
+    .cyber-login-form a {
+        color: #67f5f0;
+    }
+
+    .cyber-login-form label {
+        display: block;
+        margin: 16px 0 8px;
+        color: #e2e8f0;
+    }
+
+    .cyber-login-form input {
+        width: 100%;
+        padding: 13px 14px;
+        border: 1px solid #d8e2ef;
+        border-radius: 10px;
+        background: #f8fafc;
+        color: #101827;
+        box-sizing: border-box;
+        outline-offset: 3px;
+    }
+
+    .cyber-login-form input:focus {
+        border-color: #00d8e8;
+        box-shadow: 0 0 0 3px rgba(0, 216, 232, .15);
+    }
+
+    .cyber-password {
+        position: relative;
+    }
+
+    .cyber-password input {
+        padding-right: 58px;
+    }
+
+    .cyber-toggle {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        border: 0;
+        background: transparent;
+        color: #334155;
+        padding: 8px;
+        cursor: pointer;
+    }
+
+    .cyber-submit {
+        margin-top: 34px;
+        width: 100%;
+        padding: 14px;
+        border: 0;
+        border-radius: 12px;
+        background: #123cff;
+        color: white;
+        font-weight: 650;
+        transition: background .2s, transform .2s;
+    }
+
+    .cyber-submit:hover {
+        background: #2458ff;
+        transform: translateY(-1px);
+    }
+
+    .cyber-error {
+        padding: 11px 13px;
+        margin: 12px 0;
+        border-radius: 8px;
+        color: #fecaca;
+        background: rgba(220, 38, 38, .15);
+        border: 1px solid rgba(248, 113, 113, .35);
+    }
+
+    .cyber-login-art {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 35px;
+        position: relative;
+        overflow: hidden;
+        background:
+            radial-gradient(ellipse at 50% 45%,
+                rgba(0, 130, 255, .35), transparent 40%),
+            radial-gradient(ellipse at 70% 85%,
+                rgba(0, 225, 210, .15), transparent 35%),
+            #07172c;
+    }
+
+    .cyber-login-art::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        opacity: .45;
+        background-image: radial-gradient(
+            rgba(30, 144, 255, .8) 1px, transparent 1.5px
+        );
+        background-size: 17px 17px;
+        mask-image: radial-gradient(ellipse, black, transparent 72%);
+    }
+
+    .cyber-shield {
+        width: min(280px, 70%);
+        aspect-ratio: 1 / 1.12;
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        clip-path: polygon(
+            50% 0, 91% 15%, 88% 57%,
+            74% 81%, 50% 100%, 26% 81%,
+            12% 57%, 9% 15%
+        );
+        background: linear-gradient(
+            145deg, #00f5ff, #1264ff 48%, #082b72
+        );
+        filter: drop-shadow(0 0 30px #00aaff);
+    }
+
+    .cyber-shield-inner {
+        width: 85%;
+        height: 87%;
+        clip-path: polygon(
+            50% 0, 91% 15%, 88% 57%,
+            74% 81%, 50% 100%, 26% 81%,
+            12% 57%, 9% 15%
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(150deg, #063c89, #07142c);
+        border: 2px solid #6bfaff;
+    }
+
+    .cyber-shield-inner svg {
+        width: 42%;
+        height: auto;
+        filter: drop-shadow(0 0 12px #00eaff);
+    }
+
+    .cyber-art-caption {
+        position: absolute;
+        bottom: 28px;
+        z-index: 1;
+        text-align: center;
+        color: #b8d8ff;
+        font-size: 13px;
+        letter-spacing: 2px;
+    }
+
+    @media (max-width: 767px) {
+        .cyber-login {
+            flex-direction: column;
+            margin: 12px auto;
+        }
+
+        .cyber-login-form {
+            flex: auto;
+            padding: 30px 24px;
+        }
+
+        .cyber-login-art {
+            min-height: 260px;
+            padding: 25px;
+        }
+
+        .cyber-shield {
+            width: 150px;
+        }
+
+        .cyber-art-caption {
+            position: relative;
+            bottom: auto;
+            margin-top: 20px;
+        }
+    }
+</style>
+
+<div class="container">
+    <div class="cyber-login">
+
+        <section class="cyber-login-form">
+            <h1>Sign in</h1>
+
+            <p class="intro">
+                Don't have an account?
+                <a href="{% url 'register' %}">Create now</a>
+            </p>
+
+            {% if form.non_field_errors %}
+                <div class="cyber-error" role="alert">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {% if form.errors and not form.non_field_errors %}
+                <div class="cyber-error" role="alert">
+                    Please check your details and try again.
+                </div>
+            {% endif %}
+
+            <form method="post" action="{% url 'login' %}">
+                {% csrf_token %}
+
+                <label for="{{ form.username.id_for_label }}">
+                    {{ form.username.label|default:"Username or email" }}
+                </label>
+                {{ form.username }}
+
+                {% if form.username.errors %}
+                    <div class="cyber-error" role="alert">
+                        {{ form.username.errors }}
+                    </div>
+                {% endif %}
+
+                <label for="{{ form.password.id_for_label }}">
+                    Password
+                </label>
+
+                <div class="cyber-password">
+                    {{ form.password }}
+                    <button
+                        type="button"
+                        class="cyber-toggle"
+                        id="togglePassword"
+                        aria-label="Show password"
+                        aria-pressed="false">
+                        Show
+                    </button>
+                </div>
+
+                {% if form.password.errors %}
+                    <div class="cyber-error" role="alert">
+                        {{ form.password.errors }}
+                    </div>
+                {% endif %}
+
+                <button type="submit" class="cyber-submit">
+                    Sign in
+                </button>
+            </form>
+        </section>
+
+        <section class="cyber-login-art"
+                 aria-label="Cybersecurity shield illustration">
+            <div class="cyber-shield">
+                <div class="cyber-shield-inner">
+                    <svg viewBox="0 0 100 120"
+                         fill="none"
+                         aria-hidden="true">
+                        <path d="M20 49V35a30 30 0 0 1 60 0v14"
+                              stroke="#00F5FF"
+                              stroke-width="9"
+                              stroke-linecap="round"/>
+                        <rect x="12" y="43" width="76" height="62"
+                              rx="10" fill="#00EAF5"/>
+                        <circle cx="50" cy="67" r="9" fill="#07172C"/>
+                        <path d="M50 73v15"
+                              stroke="#07172C"
+                              stroke-width="8"
+                              stroke-linecap="round"/>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="cyber-art-caption">
+                CYBERSHIELD · SECURE ACCESS
+            </div>
+        </section>
+
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const toggle = document.getElementById("togglePassword");
+    const password = document.getElementById(
+        "{{ form.password.id_for_label }}"
+    );
+
+    if (toggle && password) {
+        toggle.addEventListener("click", function () {
+            const showing = password.type === "text";
+            password.type = showing ? "password" : "text";
+            toggle.textContent = showing ? "Show" : "Hide";
+            toggle.setAttribute("aria-pressed", String(!showing));
+            toggle.setAttribute(
+                "aria-label",
+                showing ? "Show password" : "Hide password"
+            );
+        });
+    }
+});
+</script>
+{% endblock %}

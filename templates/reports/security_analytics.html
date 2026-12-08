@@ -1,0 +1,661 @@
+
+{% extends "base.html" %}
+
+{% block title %}Security Analytics | CyberShield{% endblock %}
+
+{% block extra_css %}
+<style>
+    .analytics-page {
+        color: #e2e8f0;
+    }
+
+    .analytics-page .page-heading {
+        color: #f8fafc;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+    }
+
+    .analytics-page .page-subtitle {
+        color: #94a3b8;
+    }
+
+    .analytics-page .analytics-card {
+        height: 100%;
+        background: linear-gradient(145deg, #111e32, #0d1728);
+        border: 1px solid #26364d;
+        border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+        overflow: hidden;
+    }
+
+    .analytics-page .stat-card {
+        position: relative;
+        padding: 22px;
+        transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .analytics-page .stat-card:hover {
+        transform: translateY(-3px);
+        border-color: #22d3ee;
+    }
+
+    .analytics-page .stat-label {
+        color: #a7b6ca;
+        font-size: 0.9rem;
+        margin-bottom: 10px;
+    }
+
+    .analytics-page .stat-number {
+        font-size: clamp(1.8rem, 3vw, 2.4rem);
+        font-weight: 800;
+        line-height: 1.2;
+        margin: 0;
+    }
+
+    .analytics-page .stat-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 43px;
+        height: 43px;
+        border-radius: 12px;
+        font-size: 1.25rem;
+        margin-bottom: 17px;
+    }
+
+    .analytics-page .accent-cyan { color: #22d3ee; }
+    .analytics-page .accent-yellow { color: #fbbf24; }
+    .analytics-page .accent-blue { color: #60a5fa; }
+    .analytics-page .accent-green { color: #4ade80; }
+    .analytics-page .accent-red { color: #fb7185; }
+
+    .analytics-page .bg-cyan-soft { background: rgba(34, 211, 238, 0.12); }
+    .analytics-page .bg-yellow-soft { background: rgba(251, 191, 36, 0.12); }
+    .analytics-page .bg-blue-soft { background: rgba(96, 165, 250, 0.12); }
+    .analytics-page .bg-green-soft { background: rgba(74, 222, 128, 0.12); }
+    .analytics-page .bg-red-soft { background: rgba(251, 113, 133, 0.12); }
+
+    .analytics-page .section-heading {
+        color: #f1f5f9;
+        font-weight: 700;
+        font-size: 1rem;
+        margin: 0;
+    }
+
+    .analytics-page .section-description {
+        color: #8fa2bb;
+        font-size: 0.83rem;
+        margin-top: 5px;
+        margin-bottom: 0;
+    }
+
+    .analytics-page .chart-header {
+        padding: 20px 22px;
+        border-bottom: 1px solid #26364d;
+    }
+
+    .analytics-page .chart-body {
+        padding: 22px;
+    }
+
+    .analytics-page .chart-container {
+        position: relative;
+        height: 280px;
+        width: 100%;
+    }
+
+    .analytics-page .severity-box {
+        background: #0b1525;
+        border: 1px solid #26364d;
+        border-radius: 12px;
+        padding: 20px 12px;
+        height: 100%;
+        transition: border-color 0.2s ease;
+    }
+
+    .analytics-page .severity-box:hover {
+        border-color: #22d3ee;
+    }
+
+    .analytics-page .severity-label {
+        font-size: 0.9rem;
+        color: #a7b6ca;
+        margin-bottom: 8px;
+    }
+
+    .analytics-page .severity-number {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: #f8fafc;
+        margin: 0;
+    }
+
+    .analytics-page .table {
+        --bs-table-bg: transparent;
+        --bs-table-color: #dbe5f2;
+        --bs-table-border-color: #26364d;
+        --bs-table-hover-bg: rgba(34, 211, 238, 0.05);
+        --bs-table-hover-color: #ffffff;
+        margin-bottom: 0;
+    }
+
+    .analytics-page .table thead th {
+        background: #0b1525;
+        color: #94a3b8;
+        border-bottom: 1px solid #26364d;
+        padding: 15px 18px;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+    }
+
+    .analytics-page .table tbody td {
+        padding: 16px 18px;
+        vertical-align: middle;
+    }
+
+    .analytics-page .category-badge {
+        background: rgba(34, 211, 238, 0.12);
+        color: #67e8f9;
+        border: 1px solid rgba(34, 211, 238, 0.25);
+        border-radius: 8px;
+        padding: 6px 10px;
+        font-weight: 700;
+    }
+
+    .analytics-page .analytics-note {
+        background: rgba(34, 211, 238, 0.06);
+        border: 1px solid rgba(34, 211, 238, 0.22);
+        border-radius: 12px;
+        color: #b9c8db;
+        padding: 17px 20px;
+    }
+
+    .analytics-page .btn-dashboard {
+        color: #67e8f9;
+        border: 1px solid #26758a;
+        border-radius: 10px;
+        padding: 10px 15px;
+        font-weight: 600;
+    }
+
+    .analytics-page .btn-dashboard:hover {
+        background: rgba(34, 211, 238, 0.1);
+        border-color: #22d3ee;
+        color: #cffafe;
+    }
+
+    @media (max-width: 576px) {
+        .analytics-page .chart-body {
+            padding: 15px;
+        }
+
+        .analytics-page .chart-container {
+            height: 250px;
+        }
+
+        .analytics-page .stat-card {
+            padding: 17px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4 analytics-page">
+
+    <!-- Page Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="accent-cyan">▰</span>
+                <span class="accent-cyan small fw-bold text-uppercase">
+                    Security Intelligence
+                </span>
+            </div>
+
+            <h2 class="page-heading mb-2">Security Analytics</h2>
+            <p class="page-subtitle mb-0">
+                Monitor threat reports, severity levels and investigation progress.
+            </p>
+        </div>
+
+        <a href="{% url 'security_dashboard' %}" class="btn btn-dashboard">
+            &larr; Security Dashboard
+        </a>
+    </div>
+
+    <!-- Summary Statistics -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-xl-3">
+            <div class="analytics-card stat-card">
+                <div class="stat-icon bg-cyan-soft accent-cyan">▤</div>
+                <div class="stat-label">Total Reports</div>
+                <h3 class="stat-number accent-cyan">
+                    {{ total_reports|default:0 }}
+                </h3>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="analytics-card stat-card">
+                <div class="stat-icon bg-yellow-soft accent-yellow">◷</div>
+                <div class="stat-label">Pending</div>
+                <h3 class="stat-number accent-yellow">
+                    {{ pending_count|default:0 }}
+                </h3>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="analytics-card stat-card">
+                <div class="stat-icon bg-blue-soft accent-blue">⌕</div>
+                <div class="stat-label">Investigating</div>
+                <h3 class="stat-number accent-blue">
+                    {{ investigating_count|default:0 }}
+                </h3>
+            </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+            <div class="analytics-card stat-card">
+                <div class="stat-icon bg-green-soft accent-green">✓</div>
+                <div class="stat-label">Resolved</div>
+                <h3 class="stat-number accent-green">
+                    {{ resolved_count|default:0 }}
+                </h3>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Analytics Charts -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-6">
+            <div class="analytics-card">
+                <div class="chart-header">
+                    <h5 class="section-heading">Report Status Analysis</h5>
+                    <p class="section-description">
+                        Distribution of reports by investigation status
+                    </p>
+                </div>
+                <div class="chart-body">
+                    <div class="chart-container">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="analytics-card">
+                <div class="chart-header">
+                    <h5 class="section-heading">Threat Severity Analysis</h5>
+                    <p class="section-description">
+                        Compare reports by severity level
+                    </p>
+                </div>
+                <div class="chart-body">
+                    <div class="chart-container">
+                        <canvas id="severityChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="analytics-card">
+                <div class="chart-header">
+                    <h5 class="section-heading">Threats by Category</h5>
+                    <p class="section-description">
+                        Identify the most frequently reported threat types
+                    </p>
+                </div>
+                <div class="chart-body">
+                    <div class="chart-container">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="analytics-card">
+                <div class="chart-header">
+                    <h5 class="section-heading">Monthly Report Trend</h5>
+                    <p class="section-description">
+                        Observe how report volume changes over time
+                    </p>
+                </div>
+                <div class="chart-body">
+                    <div class="chart-container">
+                        <canvas id="monthlyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Severity Statistics -->
+    <div class="analytics-card mb-4">
+        <div class="chart-header">
+            <h5 class="section-heading">Threat Severity Statistics</h5>
+            <p class="section-description">
+                Overview of the reported threat risk levels
+            </p>
+        </div>
+
+        <div class="chart-body">
+            <div class="row g-3">
+
+                <div class="col-6 col-md-3">
+                    <div class="severity-box text-center">
+                        <div class="severity-label accent-green">Low Severity</div>
+                        <h3 class="severity-number">
+                            {{ low_count|default:0 }}
+                        </h3>
+                    </div>
+                </div>
+
+                <div class="col-6 col-md-3">
+                    <div class="severity-box text-center">
+                        <div class="severity-label accent-cyan">Medium Severity</div>
+                        <h3 class="severity-number">
+                            {{ medium_count|default:0 }}
+                        </h3>
+                    </div>
+                </div>
+
+                <div class="col-6 col-md-3">
+                    <div class="severity-box text-center">
+                        <div class="severity-label accent-yellow">High Severity</div>
+                        <h3 class="severity-number">
+                            {{ high_count|default:0 }}
+                        </h3>
+                    </div>
+                </div>
+
+                <div class="col-6 col-md-3">
+                    <div class="severity-box text-center">
+                        <div class="severity-label accent-red">Critical Severity</div>
+                        <h3 class="severity-number">
+                            {{ critical_count|default:0 }}
+                        </h3>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Details -->
+    <div class="analytics-card mb-4">
+        <div class="chart-header">
+            <h5 class="section-heading">Threat Category Analysis</h5>
+            <p class="section-description">
+                Number of reports recorded in each threat category
+            </p>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Threat Category</th>
+                        <th>Number of Reports</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for category in category_data %}
+                    <tr>
+                        <td class="fw-semibold">{{ category.name }}</td>
+                        <td>
+                            <span class="category-badge">
+                                {{ category.count }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="2" class="text-center py-5">
+                            <div class="accent-cyan mb-2">▤</div>
+                            <div class="fw-semibold">No category data available</div>
+                            <div class="page-subtitle small mt-1">
+                                Category statistics will appear when reports are recorded.
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Information -->
+    <div class="analytics-note">
+        <div class="d-flex gap-3 align-items-start">
+            <span class="accent-cyan fs-5">ⓘ</span>
+            <div>
+                <strong class="text-light">About these analytics</strong>
+                <p class="mb-0 mt-1">
+                    These statistics summarize reported cyber threats, their severity,
+                    categories, investigation status and monthly reporting trends.
+                    They reflect the data supplied by the CyberShield reporting system.
+                </p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Safely pass Django data to JavaScript -->
+{{ severity_data|json_script:"severity-data" }}
+{{ category_data|json_script:"category-data" }}
+{{ monthly_labels|json_script:"monthly-labels-data" }}
+{{ monthly_counts|json_script:"monthly-counts-data" }}
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+(function () {
+    function initializeAnalytics() {
+        function readData(id) {
+            const element = document.getElementById(id);
+
+            if (!element) {
+                return [];
+            }
+
+            try {
+                return JSON.parse(element.textContent);
+            } catch (error) {
+                console.error("Could not read analytics data:", id, error);
+                return [];
+            }
+        }
+
+        if (typeof Chart === "undefined") {
+            console.error("Chart.js could not be loaded.");
+            return;
+        }
+
+        const severityData = readData("severity-data");
+        const categoryData = readData("category-data");
+        const monthlyLabels = readData("monthly-labels-data");
+        const monthlyCounts = readData("monthly-counts-data");
+
+        const statusCanvas = document.getElementById("statusChart");
+        const severityCanvas = document.getElementById("severityChart");
+        const categoryCanvas = document.getElementById("categoryChart");
+        const monthlyCanvas = document.getElementById("monthlyChart");
+
+        if (!statusCanvas || !severityCanvas || !categoryCanvas || !monthlyCanvas) {
+            return;
+        }
+
+        Chart.defaults.color = "#a7b6ca";
+        Chart.defaults.font.family =
+            "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+
+        const commonOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: {
+                        color: "#cbd5e1",
+                        usePointStyle: true,
+                        padding: 18
+                    }
+                }
+            }
+        };
+
+        const gridColor = "rgba(148, 163, 184, 0.12)";
+
+        // 1. Report Status Doughnut Chart
+        new Chart(statusCanvas, {
+            type: "doughnut",
+            data: {
+                labels: ["Pending", "Investigating", "Resolved"],
+                datasets: [{
+                    data: [
+                        Number("{{ pending_count|default:0 }}"),
+                        Number("{{ investigating_count|default:0 }}"),
+                        Number("{{ resolved_count|default:0 }}")
+                    ],
+                    backgroundColor: ["#fbbf24", "#60a5fa", "#4ade80"],
+                    borderColor: "#111e32",
+                    borderWidth: 4,
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                ...commonOptions,
+                cutout: "65%",
+                plugins: {
+                    ...commonOptions.plugins,
+                    legend: {
+                        ...commonOptions.plugins.legend,
+                        position: "bottom"
+                    }
+                }
+            }
+        });
+
+        // 2. Threat Severity Bar Chart
+        new Chart(severityCanvas, {
+            type: "bar",
+            data: {
+                labels: severityData.map(item => item.name),
+                datasets: [{
+                    label: "Reports",
+                    data: severityData.map(item => Number(item.count) || 0),
+                    backgroundColor: ["#4ade80", "#22d3ee", "#fbbf24", "#fb7185"],
+                    borderRadius: 6,
+                    maxBarThickness: 48
+                }]
+            },
+            options: {
+                ...commonOptions,
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: "#a7b6ca" }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: gridColor },
+                        ticks: { precision: 0, color: "#a7b6ca" }
+                    }
+                },
+                plugins: {
+                    ...commonOptions.plugins,
+                    legend: { display: false }
+                }
+            }
+        });
+
+        // 3. Threat Category Horizontal Bar Chart
+        new Chart(categoryCanvas, {
+            type: "bar",
+            data: {
+                labels: categoryData.map(item => item.name),
+                datasets: [{
+                    label: "Reports",
+                    data: categoryData.map(item => Number(item.count) || 0),
+                    backgroundColor: "#22d3ee",
+                    borderRadius: 5,
+                    maxBarThickness: 30
+                }]
+            },
+            options: {
+                ...commonOptions,
+                indexAxis: "y",
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        grid: { color: gridColor },
+                        ticks: { precision: 0, color: "#a7b6ca" }
+                    },
+                    y: {
+                        grid: { display: false },
+                        ticks: { color: "#a7b6ca" }
+                    }
+                },
+                plugins: {
+                    ...commonOptions.plugins,
+                    legend: { display: false }
+                }
+            }
+        });
+
+        // 4. Monthly Report Trend Line Chart
+        new Chart(monthlyCanvas, {
+            type: "line",
+            data: {
+                labels: monthlyLabels,
+                datasets: [{
+                    label: "Reports Created",
+                    data: monthlyCounts.map(value => Number(value) || 0),
+                    borderColor: "#22d3ee",
+                    backgroundColor: "rgba(34, 211, 238, 0.12)",
+                    fill: true,
+                    tension: 0.35,
+                    pointRadius: 4,
+                    pointHoverRadius: 7,
+                    pointBackgroundColor: "#22d3ee",
+                    pointBorderColor: "#111e32",
+                    pointBorderWidth: 2
+                }]
+            },
+            options: {
+                ...commonOptions,
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: "#a7b6ca" }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: gridColor },
+                        ticks: { precision: 0, color: "#a7b6ca" }
+                    }
+                }
+            }
+        });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initializeAnalytics);
+    } else {
+        initializeAnalytics();
+    }
+})();
+</script>
+{% endblock %}

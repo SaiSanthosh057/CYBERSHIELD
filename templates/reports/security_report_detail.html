@@ -1,0 +1,567 @@
+
+{% extends "base.html" %}
+
+{% block title %}Report Details | CyberShield{% endblock %}
+
+{% block extra_css %}
+<style>
+    .report-detail-page {
+        color: #e2e8f0;
+    }
+
+    .report-detail-page .page-title {
+        color: #f8fafc;
+        font-weight: 800;
+    }
+
+    .report-detail-page .muted-text {
+        color: #94a3b8;
+    }
+
+    .report-detail-page .detail-panel {
+        background: linear-gradient(145deg, #111e32, #0d1728);
+        border: 1px solid #26364d;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    }
+
+    .report-detail-page .panel-header {
+        padding: 18px 22px;
+        border-bottom: 1px solid #26364d;
+    }
+
+    .report-detail-page .panel-heading {
+        color: #f1f5f9;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .report-detail-page .panel-body {
+        padding: 24px;
+    }
+
+    .report-detail-page .section-label {
+        color: #8fa2bb;
+        font-size: 0.76rem;
+        letter-spacing: 0.7px;
+        font-weight: 700;
+        margin-bottom: 7px;
+    }
+
+    .report-detail-page .detail-value {
+        color: #e2e8f0;
+        overflow-wrap: anywhere;
+    }
+
+    .report-detail-page .detail-divider {
+        border-color: #26364d;
+        opacity: 1;
+        margin: 22px 0;
+    }
+
+    .report-detail-page .description-box,
+    .report-detail-page .note-box {
+        background: #0b1525;
+        border: 1px solid #26364d;
+        border-radius: 10px;
+        color: #cbd5e1;
+        padding: 16px;
+        overflow-wrap: anywhere;
+    }
+
+    .report-detail-page .form-control,
+    .report-detail-page .form-select {
+        background-color: #0b1525;
+        color: #e2e8f0;
+        border: 1px solid #34465e;
+        border-radius: 9px;
+        min-height: 43px;
+    }
+
+    .report-detail-page textarea.form-control {
+        min-height: 120px;
+    }
+
+    .report-detail-page .form-control:focus,
+    .report-detail-page .form-select:focus {
+        background-color: #0b1525;
+        color: #f8fafc;
+        border-color: #22d3ee;
+        box-shadow: 0 0 0 0.2rem rgba(34, 211, 238, 0.12);
+    }
+
+    .report-detail-page .form-select option {
+        background: #0b1525;
+        color: #e2e8f0;
+    }
+
+    .report-detail-page .form-label {
+        color: #cbd5e1;
+        font-weight: 600;
+    }
+
+    .report-detail-page .cyan {
+        color: #22d3ee;
+    }
+
+    .report-detail-page .green {
+        color: #4ade80;
+    }
+
+    .report-detail-page .yellow {
+        color: #fbbf24;
+    }
+
+    .report-detail-page .red {
+        color: #fb7185;
+    }
+
+    .report-detail-page .btn-cyber {
+        background: #0891b2;
+        border: 1px solid #0891b2;
+        color: white;
+        border-radius: 9px;
+        font-weight: 700;
+        padding: 10px 15px;
+    }
+
+    .report-detail-page .btn-cyber:hover {
+        background: #0e7490;
+        border-color: #0e7490;
+        color: white;
+    }
+
+    .report-detail-page .btn-outline-cyber {
+        color: #67e8f9;
+        border: 1px solid #26758a;
+        border-radius: 9px;
+        font-weight: 600;
+    }
+
+    .report-detail-page .btn-outline-cyber:hover {
+        background: rgba(34, 211, 238, 0.1);
+        border-color: #22d3ee;
+        color: #cffafe;
+    }
+
+    .report-detail-page .badge-status {
+        display: inline-block;
+        padding: 7px 11px;
+        border-radius: 7px;
+        font-size: 0.78rem;
+        font-weight: 700;
+    }
+
+    .report-detail-page .status-pending {
+        background: rgba(251, 191, 36, 0.12);
+        border: 1px solid rgba(251, 191, 36, 0.3);
+        color: #fcd34d;
+    }
+
+    .report-detail-page .status-investigating {
+        background: rgba(96, 165, 250, 0.12);
+        border: 1px solid rgba(96, 165, 250, 0.3);
+        color: #93c5fd;
+    }
+
+    .report-detail-page .status-resolved {
+        background: rgba(74, 222, 128, 0.12);
+        border: 1px solid rgba(74, 222, 128, 0.3);
+        color: #86efac;
+    }
+
+    .report-detail-page .severity-critical {
+        color: #fda4af;
+        background: rgba(251, 113, 133, 0.12);
+        border: 1px solid rgba(251, 113, 133, 0.3);
+    }
+
+    .report-detail-page .severity-high {
+        color: #fcd34d;
+        background: rgba(251, 191, 36, 0.12);
+        border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+
+    .report-detail-page .severity-medium {
+        color: #67e8f9;
+        background: rgba(34, 211, 238, 0.12);
+        border: 1px solid rgba(34, 211, 238, 0.3);
+    }
+
+    .report-detail-page .severity-low {
+        color: #86efac;
+        background: rgba(74, 222, 128, 0.12);
+        border: 1px solid rgba(74, 222, 128, 0.3);
+    }
+
+    .report-detail-page .note-entry {
+        background: #0b1525;
+        border: 1px solid #26364d;
+        border-radius: 10px;
+        padding: 16px;
+        margin-bottom: 12px;
+    }
+
+    .report-detail-page .note-entry:last-child {
+        margin-bottom: 0;
+    }
+
+    .report-detail-page .evidence-box {
+        background: rgba(34, 211, 238, 0.05);
+        border: 1px solid rgba(34, 211, 238, 0.2);
+        border-radius: 11px;
+        padding: 18px;
+    }
+
+    .report-detail-page .alert {
+        border-radius: 10px;
+    }
+
+    @media (max-width: 576px) {
+        .report-detail-page .panel-body {
+            padding: 17px;
+        }
+
+        .report-detail-page .panel-header {
+            padding: 16px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4 report-detail-page">
+
+    <!-- Page Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <div class="cyan small fw-bold text-uppercase mb-2">
+                Security Operations / Report Review
+            </div>
+            <h2 class="page-title mb-2">Threat Report Details</h2>
+            <p class="muted-text mb-0">
+                Review the evidence and manage the investigation.
+            </p>
+        </div>
+
+        <a href="{% url 'security_dashboard' %}" class="btn btn-outline-cyber px-3 py-2">
+            &larr; Back to Dashboard
+        </a>
+    </div>
+
+    <!-- Django Messages -->
+    {% if messages %}
+        {% for message in message %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="row g-4">
+
+        <!-- LEFT COLUMN: REPORT INFORMATION -->
+        <div class="col-lg-8">
+
+            <div class="detail-panel">
+                <div class="panel-header d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <div class="section-label">THREAT REPORT</div>
+                        <h5 class="panel-heading">{{ report.title }}</h5>
+                    </div>
+                    <span class="badge-status status-investigating">
+                        Report #{{ report.id }}
+                    </span>
+                </div>
+
+                <div class="panel-body">
+
+                    <!-- Category and Severity -->
+                    <div class="row g-4">
+                        <div class="col-sm-6">
+                            <div class="section-label">CATEGORY</div>
+                            <div class="detail-value fw-semibold">{{ report.category }}</div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="section-label">SEVERITY</div>
+                            {% if report.severity == "CRITICAL" %}
+                                <span class="badge-status severity-critical">Critical</span>
+                            {% elif report.severity == "HIGH" %}
+                                <span class="badge-status severity-high">High</span>
+                            {% elif report.severity == "MEDIUM" %}
+                                <span class="badge-status severity-medium">Medium</span>
+                            {% else %}
+                                <span class="badge-status severity-low">Low</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <hr class="detail-divider">
+
+                    <!-- Description -->
+                    <div class="mb-4">
+                        <h6 class="panel-heading mb-3">Threat Description</h6>
+                        <div class="description-box">
+                            {{ report.description|linebreaks }}
+                        </div>
+                    </div>
+
+                    <hr class="detail-divider">
+
+                    <!-- Technical Information -->
+                    <h6 class="panel-heading mb-3">Technical Information</h6>
+
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="section-label">AFFECTED URL</div>
+                            {% if report.affected_url %}
+                                <a href="{{ report.affected_url }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="cyan text-break">
+                                    {{ report.affected_url }}
+                                </a>
+                                <div class="muted-text small mt-2">
+                                    Only open links you trust and are authorized to inspect.
+                                </div>
+                            {% else %}
+                                <span class="muted-text">Not provided</span>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="section-label">AFFECTED IP ADDRESS</div>
+                            <div class="detail-value text-break">
+                                {% if report.affected_ip %}
+                                    {{ report.affected_ip }}
+                                {% else %}
+                                    <span class="muted-text">Not provided</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="detail-divider">
+
+                    <!-- Reporter Information -->
+                    <h6 class="panel-heading mb-3">Reporter Information</h6>
+
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="section-label">SUBMITTED BY</div>
+                            <div class="detail-value fw-semibold">
+                                {{ report.submitted_by.username }}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="section-label">SUBMITTED ON</div>
+                            <div class="detail-value">
+                                {{ report.created_at|date:"d M Y, H:i" }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Evidence -->
+                    {% if report.evidence %}
+                        <hr class="detail-divider">
+
+                        <div class="evidence-box">
+                            <h6 class="panel-heading mb-2">📎 Evidence Attachment</h6>
+                            <p class="muted-text small mb-3">
+                                Evidence supplied with this report.
+                            </p>
+
+                            <a href="{{ report.evidence.url }}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="btn btn-outline-cyber">
+                                View / Download Evidence
+                            </a>
+                        </div>
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: INVESTIGATION -->
+        <div class="col-lg-4">
+
+            <!-- Investigation Update Form -->
+            <div class="detail-panel mb-4">
+                <div class="panel-header">
+                    <h5 class="panel-heading">⌕ Investigation</h5>
+                    <p class="muted-text small mb-0 mt-1">
+                        Update the report's status and investigator.
+                    </p>
+                </div>
+
+                <div class="panel-body">
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        {% if form.errors %}
+                            <div class="alert alert-danger">
+                                <strong>Please correct the following errors.</strong>
+                                <div class="mt-2">{{ form.errors }}</div>
+                            </div>
+                        {% endif %}
+
+                        <div class="mb-3">
+                            <label for="{{ form.status.id_for_label }}" class="form-label">
+                                Report Status
+                            </label>
+                            {{ form.status }}
+                            {% for error in form.status.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.investigated_by.id_for_label }}" class="form-label">
+                                Investigated By
+                            </label>
+                            {{ form.investigated_by }}
+                            {% for error in form.investigated_by.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <button type="submit"
+                                name="update_investigation"
+                                value="1"
+                                class="btn btn-cyber w-100">
+                            ✓ Update Investigation
+                        </button>
+                    </form>
+
+                    <a href="{% url 'risk_assessment' report.id %}"
+                       class="btn btn-outline-cyber w-100 mt-3">
+                        🛡 Risk Assessment
+                    </a>
+                </div>
+            </div>
+
+            <!-- Investigation Notes -->
+            <div class="detail-panel mb-4">
+                <div class="panel-header">
+                    <h5 class="panel-heading">Investigation Notes</h5>
+                    <p class="muted-text small mb-0 mt-1">
+                        Record findings and review previous notes.
+                    </p>
+                </div>
+
+                <div class="panel-body">
+
+                    <form method="POST" class="mb-4">
+                        {% csrf_token %}
+
+                        <label for="{{ note_form.note.id_for_label }}" class="form-label">
+                            Add Investigation Note
+                        </label>
+
+                        {{ note_form.note }}
+
+                        {% for error in note_form.note.errors %}
+                            <div class="text-danger small mt-1">{{ error }}</div>
+                        {% endfor %}
+
+                        <button type="submit"
+                                name="add_investigation_note"
+                                value="1"
+                                class="btn btn-cyber w-100 mt-3">
+                            + Save Investigation Note
+                        </button>
+                    </form>
+
+                    <hr class="detail-divider">
+
+                    <h6 class="panel-heading mb-3">Notes History</h6>
+
+                    {% for item in investigation_notes %}
+                        <div class="note-entry">
+                            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                                <strong class="detail-value">
+                                    {% if item.author %}
+                                        {{ item.author.username }}
+                                    {% else %}
+                                        Deleted user
+                                    {% endif %}
+                                </strong>
+
+                                <small class="muted-text">
+                                    {{ item.created_at|date:"d M Y, h:i A" }}
+                                </small>
+                            </div>
+
+                            <p class="mb-0 detail-value" style="white-space: pre-wrap;">{{ item.note }}</p>
+                        </div>
+                    {% empty %}
+                        <div class="text-center py-4">
+                            <div class="cyan fs-3 mb-2">▤</div>
+                            <p class="detail-value mb-1">No investigation notes yet.</p>
+                            <small class="muted-text">New notes will appear here.</small>
+                        </div>
+                    {% endfor %}
+
+                </div>
+            </div>
+
+            <!-- Current Status -->
+            <div class="detail-panel">
+                <div class="panel-header">
+                    <h5 class="panel-heading">Current Status</h5>
+                </div>
+
+                <div class="panel-body">
+                    {% if report.status == "PENDING" %}
+                        <span class="badge-status status-pending">Pending</span>
+                        <p class="muted-text small mt-3 mb-0">
+                            This report is waiting for investigation.
+                        </p>
+
+                    {% elif report.status == "INVESTIGATING" %}
+                        <span class="badge-status status-investigating">Investigating</span>
+                        <p class="muted-text small mt-3 mb-0">
+                            The security team is currently investigating this report.
+                        </p>
+
+                    {% elif report.status == "RESOLVED" %}
+                        <span class="badge-status status-resolved">Resolved</span>
+                        <p class="muted-text small mt-3 mb-0">
+                            This threat report has been marked as resolved.
+                        </p>
+
+                    {% else %}
+                        <span class="badge-status status-investigating">
+                            {{ report.status }}
+                        </span>
+                    {% endif %}
+
+                    {% if report.investigated_by %}
+                        <hr class="detail-divider">
+                        <div class="section-label">INVESTIGATED BY</div>
+                        <div class="detail-value fw-semibold">
+                            {{ report.investigated_by.username }}
+                        </div>
+                    {% endif %}
+
+                    {% if report.resolved_at %}
+                        <div class="mt-3">
+                            <div class="section-label">RESOLVED ON</div>
+                            <div class="green fw-semibold">
+                                {{ report.resolved_at|date:"d M Y, H:i" }}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

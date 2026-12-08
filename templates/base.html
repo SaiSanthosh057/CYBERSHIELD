@@ -1,0 +1,704 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="CyberShield - Cyber Threat Reporting and Investigation System">
+
+    <meta name="theme-color" content="#081525">
+
+    <title>{% block title %}CyberShield{% endblock %}</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- CyberShield Global Styling -->
+    <style>
+        :root {
+            --cyber-dark: #081525;
+            --cyber-dark-2: #0d1b2e;
+            --cyber-panel: #112238;
+            --cyber-panel-hover: #162b43;
+            --cyber-border: #263d56;
+            --cyber-blue: #38bdf8;
+            --cyber-cyan: #22d3ee;
+            --cyber-green: #22c55e;
+            --cyber-warning: #fbbf24;
+            --cyber-danger: #fb7185;
+            --cyber-text: #e5edf7;
+            --cyber-muted: #9aadc3;
+        }
+
+        /* GENERAL PAGE */
+        html {
+            min-height: 100%;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            background: var(--cyber-dark);
+            color: var(--cyber-text);
+            font-family: "Segoe UI", Arial, sans-serif;
+            font-size: 14px;
+        }
+
+        main {
+            flex: 1 0 auto;
+            min-height: 0;
+            padding-bottom: 0;
+            margin-bottom: 0;
+        }
+
+        a {
+            transition: color 0.2s ease;
+        }
+
+        /* NAVBAR */
+        .cyber-navbar {
+            background: #07111f !important;
+            border-bottom: 1px solid rgba(34, 211, 238, 0.35);
+            box-shadow: 0 5px 22px rgba(0, 0, 0, 0.25);
+            padding: 10px 0;
+        }
+
+        .cyber-navbar .navbar-brand {
+            color: #ffffff !important;
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            white-space: nowrap;
+        }
+
+        .cyber-navbar .navbar-brand:hover {
+            color: var(--cyber-cyan) !important;
+        }
+
+        .brand-shield {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 5px;
+        }
+
+        .cyber-navbar .navbar-nav {
+            gap: 3px;
+        }
+
+        .cyber-navbar .nav-link {
+            color: #cbd8e8 !important;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 8px 9px !important;
+            border-radius: 7px;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .cyber-navbar .nav-link:hover,
+        .cyber-navbar .nav-link:focus {
+            color: var(--cyber-cyan) !important;
+            background: rgba(34, 211, 238, 0.08);
+        }
+
+        .cyber-navbar .nav-link.active {
+            color: var(--cyber-cyan) !important;
+            background: rgba(34, 211, 238, 0.12);
+        }
+
+        .cyber-navbar .navbar-toggler {
+            border-color: #35506b;
+            padding: 5px 8px;
+        }
+
+        .cyber-navbar .navbar-toggler:focus {
+            box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.15);
+        }
+
+        /* NAVBAR BUTTONS */
+        .cyber-navbar .btn {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 7px 12px;
+            border-radius: 7px;
+            white-space: nowrap;
+        }
+
+        .btn-cyber {
+            color: #06202c !important;
+            background: linear-gradient(135deg, #22d3ee, #38bdf8);
+            border: 1px solid #22d3ee;
+            font-weight: 700;
+        }
+
+        .btn-cyber:hover,
+        .btn-cyber:focus {
+            color: #041923 !important;
+            background: #67e8f9;
+            border-color: #67e8f9;
+        }
+
+        .btn-outline-cyber {
+            color: var(--cyber-cyan);
+            border: 1px solid #168ba5;
+            background: transparent;
+        }
+
+        .btn-outline-cyber:hover {
+            color: #071525;
+            background: var(--cyber-cyan);
+            border-color: var(--cyber-cyan);
+        }
+
+        /* GLOBAL BUTTONS */
+        .btn {
+            border-radius: 7px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            color: #06202c;
+            background: var(--cyber-blue);
+            border-color: var(--cyber-blue);
+        }
+
+        .btn-primary:hover,
+        .btn-primary:focus {
+            color: #06202c;
+            background: #7dd3fc;
+            border-color: #7dd3fc;
+        }
+
+        .btn-outline-primary {
+            color: var(--cyber-blue);
+            border-color: var(--cyber-blue);
+        }
+
+        .btn-outline-primary:hover {
+            color: #071525;
+            background: var(--cyber-blue);
+            border-color: var(--cyber-blue);
+        }
+
+        /* CARDS */
+        .card {
+            color: var(--cyber-text);
+            background: var(--cyber-panel);
+            border: 1px solid var(--cyber-border);
+            border-radius: 12px;
+            box-shadow: 0 5px 18px rgba(0, 0, 0, 0.12);
+            transition: border-color 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            border-color: #345873;
+            box-shadow: 0 7px 22px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-header,
+        .card-footer {
+            background: rgba(5, 15, 29, 0.35);
+            border-color: var(--cyber-border);
+        }
+
+        .card .text-muted {
+            color: var(--cyber-muted) !important;
+        }
+
+        /* HEADINGS AND TEXT */
+        h1, h2, h3, h4, h5, h6 {
+            color: #f1f7ff;
+        }
+
+        .text-muted {
+            color: var(--cyber-muted) !important;
+        }
+
+        .text-cyber {
+            color: var(--cyber-blue) !important;
+        }
+
+        .text-cyan {
+            color: var(--cyber-cyan) !important;
+        }
+
+        .text-success {
+            color: #4ade80 !important;
+        }
+
+        .text-danger {
+            color: #fda4af !important;
+        }
+
+        .text-warning {
+            color: #fcd34d !important;
+        }
+
+        .bg-cyber {
+            background: var(--cyber-dark) !important;
+        }
+
+        .bg-security {
+            background: var(--cyber-green) !important;
+        }
+
+        /* FORMS */
+        .form-label {
+            color: #dce8f5;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .form-control,
+        .form-select {
+            color: #e5edf7;
+            background-color: #0a1728;
+            border: 1px solid #354b63;
+            border-radius: 8px;
+        }
+
+        .form-control::placeholder {
+            color: #8094aa;
+            opacity: 1;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            color: #f1f7ff;
+            background-color: #0a1728;
+            border-color: var(--cyber-cyan);
+            box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.12);
+        }
+
+        .form-select option {
+            color: #e5edf7;
+            background: #0d1b2e;
+        }
+
+        .form-check-input {
+            background-color: #0a1728;
+            border-color: #52677e;
+        }
+
+        .form-check-input:checked {
+            background-color: #0891b2;
+            border-color: #0891b2;
+        }
+
+        .form-check-label {
+            color: #dce8f5;
+        }
+
+        /* TABLES */
+        .table {
+            --bs-table-color: var(--cyber-text);
+            --bs-table-bg: transparent;
+            --bs-table-border-color: var(--cyber-border);
+            --bs-table-striped-color: var(--cyber-text);
+            --bs-table-striped-bg: rgba(255, 255, 255, 0.025);
+            --bs-table-hover-color: #ffffff;
+            --bs-table-hover-bg: rgba(34, 211, 238, 0.055);
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            color: #b9d4e9;
+            background: #0c1a2c;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            border-bottom-color: #34506a;
+        }
+
+        .table td,
+        .table th {
+            vertical-align: middle;
+        }
+
+        /* BADGES */
+        .badge.bg-success {
+            color: #052e16 !important;
+            background: #4ade80 !important;
+        }
+
+        .badge.bg-danger {
+            color: #ffffff !important;
+            background: #e11d48 !important;
+        }
+
+        .badge.bg-warning {
+            color: #422006 !important;
+            background: #fbbf24 !important;
+        }
+
+        .badge.bg-info {
+            color: #082f49 !important;
+            background: #67e8f9 !important;
+        }
+
+        /* ALERTS */
+        .alert {
+            border-radius: 9px;
+            border-width: 1px;
+        }
+
+        .alert-info {
+            color: #c5f3ff;
+            background: #102b40;
+            border-color: #1d536c;
+        }
+
+        .alert-success {
+            color: #bbf7d0;
+            background: #102c25;
+            border-color: #22664c;
+        }
+
+        .alert-warning {
+            color: #fde68a;
+            background: #352a14;
+            border-color: #80601d;
+        }
+
+        .alert-danger {
+            color: #fecdd3;
+            background: #351b28;
+            border-color: #7f3347;
+        }
+
+        .btn-close {
+            filter: invert(1) grayscale(100%) brightness(200%);
+        }
+
+        /* LINKS */
+        main a:not(.btn):not(.nav-link) {
+            color: var(--cyber-blue);
+        }
+
+        main a:not(.btn):not(.nav-link):hover {
+            color: var(--cyber-cyan);
+        }
+
+        /* PAGINATION */
+        .pagination {
+            gap: 4px;
+        }
+
+        .page-link {
+            color: var(--cyber-blue);
+            background: var(--cyber-panel);
+            border-color: var(--cyber-border);
+            border-radius: 6px;
+        }
+
+        .page-link:hover {
+            color: var(--cyber-cyan);
+            background: var(--cyber-panel-hover);
+            border-color: var(--cyber-cyan);
+        }
+
+        .page-item.active .page-link {
+            color: #06202c;
+            background: var(--cyber-cyan);
+            border-color: var(--cyber-cyan);
+        }
+
+        .page-item.disabled .page-link {
+            color: #71869d;
+            background: #0d1b2e;
+            border-color: var(--cyber-border);
+        }
+
+        /* FOOTER */
+        .cyber-footer {
+            flex-shrink: 0;
+            margin-top: 0;
+            color: #cbd8e8;
+            background: #07111f;
+            border-top: 2px solid rgba(34, 211, 238, 0.6);
+        }
+
+        .cyber-footer h5 {
+            color: #ffffff;
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+        }
+
+        .cyber-footer p {
+            color: var(--cyber-muted);
+            font-size: 12px;
+        }
+
+        .footer-status {
+            display: inline-block;
+            padding: 6px 11px;
+            color: #86efac;
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.25);
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .footer-copyright {
+            color: #8094aa;
+            font-size: 11px;
+        }
+
+        /* TEXT SELECTION */
+        ::selection {
+            color: #071525;
+            background: var(--cyber-cyan);
+        }
+
+        /* MOBILE NAVIGATION */
+        @media (max-width: 991.98px) {
+            .cyber-navbar .navbar-collapse {
+                margin-top: 12px;
+                padding: 10px;
+                background: #0b192a;
+                border: 1px solid var(--cyber-border);
+                border-radius: 10px;
+            }
+
+            .cyber-navbar .navbar-nav {
+                align-items: stretch !important;
+                gap: 3px;
+            }
+
+            .cyber-navbar .nav-link {
+                font-size: 13px;
+                padding: 10px 12px !important;
+            }
+
+            .cyber-navbar .nav-item {
+                width: 100%;
+            }
+
+            .cyber-navbar .nav-item .btn {
+                display: block;
+                width: 100%;
+                margin: 5px 0;
+                padding: 9px 12px;
+            }
+
+            .cyber-navbar .nav-item.ms-lg-2 {
+                margin-left: 0 !important;
+            }
+        }
+
+        @media (max-width: 575.98px) {
+            body {
+                font-size: 13px;
+            }
+
+            .cyber-navbar .navbar-brand {
+                font-size: 17px;
+            }
+
+            .cyber-footer .footer-section {
+                text-align: center !important;
+            }
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+
+<!-- NAVIGATION BAR -->
+<nav class="navbar navbar-expand-lg navbar-dark cyber-navbar">
+    <div class="container">
+
+        <!-- Brand -->
+        <a class="navbar-brand" href="{% url 'dashboard' %}">
+            <span class="brand-shield">🛡️</span> CyberShield
+        </a>
+
+        <!-- Mobile Toggle -->
+        <button class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNavbar"
+                aria-controls="mainNavbar"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <!-- Navigation Links -->
+        <div class="collapse navbar-collapse" id="mainNavbar">
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+
+                {% if user.is_authenticated %}
+
+                    <!-- Dashboard: All Authenticated Users -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'dashboard' %}">
+                            🏠 Dashboard
+                        </a>
+                    </li>
+
+                    <!-- Security Requests: Superadmin Only -->
+                    {% if user.is_superuser %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'security_requests' %}">
+                                📩 Security Requests
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    <!-- Security Team and Superadmin Links -->
+                    {% if user.is_superuser or user.profile.role == "SECURITY" or user.profile.role == "ADMIN" %}
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'security_dashboard' %}">
+                                🛡️ Security
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'security_analytics' %}">
+                                📊 Analytics
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'security_audit_logs' %}">
+                                📝 Audit Logs
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'threat_intelligence' %}">
+                                🔎 Threat Intelligence
+                            </a>
+                        </li>
+
+                    {% endif %}
+
+                    <!-- New Threat: Normal Users Only -->
+                    {% if not user.is_superuser and user.profile.role == "USER" %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'create_report' %}">
+                                🚨 New Threat
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    <!-- Profile: All Authenticated Users -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'profile' %}">
+                            👤 Profile
+                        </a>
+                    </li>
+
+                    <!-- Logout -->
+                    <li class="nav-item ms-lg-2">
+                        <a class="btn btn-outline-danger btn-sm"
+                           href="{% url 'logout' %}">
+                            Logout
+                        </a>
+                    </li>
+
+                {% else %}
+
+                    <!-- Login -->
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'login' %}">
+                            Login
+                        </a>
+                    </li>
+
+                    <!-- Register -->
+                    <li class="nav-item ms-lg-2">
+                        <a class="btn btn-cyber btn-sm" href="{% url 'register' %}">
+                            Create Account
+                        </a>
+                    </li>
+
+                {% endif %}
+
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- DJANGO MESSAGES -->
+{% if messages %}
+    <div class="container mt-3">
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-sm"
+                 role="alert">
+
+                {{ message }}
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close">
+                </button>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<!-- MAIN CONTENT -->
+<main>
+    {% block content %}
+    {% endblock %}
+</main>
+
+<!-- FOOTER -->
+<footer class="cyber-footer">
+    <div class="container py-4">
+        <div class="row align-items-center">
+
+            <!-- Brand Information -->
+            <div class="col-md-6 footer-section text-center text-md-start">
+                <h5 class="mb-2">
+                    🛡️ CyberShield
+                </h5>
+
+                <p class="mb-0">
+                    Cyber Threat Reporting and Investigation System
+                </p>
+            </div>
+
+            <!-- Security Status -->
+            <div class="col-md-6 footer-section text-center text-md-end mt-3 mt-md-0">
+
+                <span class="footer-status">
+                    ● Security Operations Platform
+                </span>
+
+                <div class="footer-copyright mt-2">
+                    © 2026 CyberShield. All rights reserved.
+                </div>
+            </div>
+
+        </div>
+    </div>
+</footer>
+
+<!-- Bootstrap JavaScript -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>
